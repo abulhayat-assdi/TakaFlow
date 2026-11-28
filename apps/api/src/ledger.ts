@@ -1,6 +1,7 @@
 import { randomUUID, createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { z } from 'zod';
+import { normalizeDigits } from '../../../packages/shared/src/money';
 import {
   businessDateSchema,
   paisaSchema,
@@ -15,6 +16,59 @@ export class ApiError extends Error {
   }
 }
 export const label = z.string().trim().min(1).max(80);
+export const walletDetails = {
+  cardLastFour: z
+    .string()
+    .trim()
+    .max(4)
+    .transform(normalizeDigits)
+    .pipe(z.string().regex(/^[0-9]{4}$/))
+    .optional(),
+  mobileNumber: z
+    .string()
+    .trim()
+    .max(24)
+    .transform((value) =>
+      normalizeDigits(value)
+        .replace(/[ ()-]/g, '')
+        .replace(/^(?:\+880|880)/, '0'),
+    )
+    .pipe(z.string().regex(/^01[0-9]{9}$/))
+    .optional(),
+};
+
+export async function saveWalletDetails(
+  db: PoolClient,
+  user: string,
+  wallet: string,
+  provider: { kind: string; code: string },
+  {
+    cardLastFour,
+    mobileNumber,
+  }: { cardLastFour?: string; mobileNumber?: string },
+) {
+  if (provider.code === 'bkash' && !mobileNumber)
+    throw new ApiError('BKASH_NUMBER_REQUIRED');
+  if (
+    (cardLastFour && provider.kind !== 'bank') ||
+    (mobileNumber && provider.kind !== 'mobile')
+  )
+    throw new ApiError('INVALID_FIELDS');
+
+  if (!cardLastFour && !mobileNumber) {
+    await db.query(
+      'delete from public.wallet_details where user_id=$1 and wallet_id=$2',
+      [user, wallet],
+    );
+    return;
+  }
+
+  await db.query(
+    `insert into public.wallet_details(user_id,wallet_id,card_last_four,mobile_number) values($1,$2,$3,$4)
+    on conflict(wallet_id) do update set card_last_four=excluded.card_last_four,mobile_number=excluded.mobile_number`,
+    [user, wallet, cardLastFour ?? null, mobileNumber ?? null],
+  );
+}
 const signed = z.string().regex(/^(0|-?[1-9]\d{0,13})$/);
 const common = {
   date: businessDateSchema,
@@ -85,6 +139,7 @@ export const command = z.discriminatedUnion('type', [
     type: z.literal('wallet'),
     name: label,
     provider: z.uuid(),
+    ...walletDetails,
     opening: signed,
     date: businessDateSchema,
   }),
@@ -378,6 +433,8 @@ export async function commit(
       'insert into public.wallets(id,user_id,type,provider_id) values($1,$2,$3,$4)',
       [wallet, user, type, payload.provider],
     );
+    if (payload.cardLastFour || payload.mobileNumber || p.code === 'bkash')
+      await saveWalletDetails(db, user, wallet, p, payload);
     if (ids[0])
       await append(
         db,

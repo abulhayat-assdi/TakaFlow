@@ -3,9 +3,12 @@
 Bangladesh-first, BDT-only personal finance for responsive web and bundled Android.
 English is the default UI language; Bengali is a first-class, one-click alternative.
 
-## Current stage
+## Deploy
 
-The authenticated application runtime, operator console and database commands are implemented alongside the design preview. See [Runtime setup](docs/RUNTIME.md) for staging configuration and verification status.
+Use the [Coolify deployment runbook](docs/DEPLOYMENT_RUNBOOK.md) to deploy the web
+and API containers from Git with a dedicated Supabase project. The [environment template](.env.example)
+lists the resource variables. The deployment smoke test runs with `npm run test:release`.
+
 Original handoffs and the reference image remain unchanged. Start with
 [foundation review](docs/FOUNDATION_REVIEW.md), [requirements](docs/PRODUCT_REQUIREMENTS.md)
 and [implementation plan](docs/IMPLEMENTATION_PLAN.md).
@@ -23,8 +26,7 @@ Use Node 24 and npm. Run `npm ci`, `npm run dev`, then open the printed localhos
 at `/usr/bin/google-chrome` or `CHROME_PATH` pointing to a Chromium browser.
 No Supabase account or AI key is needed for the clearly labeled foundation preview.
 
-See `.env.example` for future service configuration. Never put private keys in `VITE_*`.
-No remote service, deployment or production database is configured by this scaffold.
+The local runner generates its own configuration. Never put private keys in `VITE_*`.
 
 ## This workspace without host Node
 

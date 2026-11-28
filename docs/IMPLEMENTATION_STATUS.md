@@ -16,7 +16,7 @@ the local stack or configure staging. The older gallery remains available as a s
 | Commerce | Versioned BDT plans, concurrent-safe complimentary redemption, SSLCOMMERZ checkout and validation, payment history and manual 30-day renewal |
 | Privacy | Customer erasure request, separate privileged purge command, detached billing records and erasure tombstones |
 | Android | Capacitor Android project, bundled web assets, PKCE app callback, Android speech recognition and typed fallback |
-| Deployment | Container build targets, Compose configuration, Caddy routing/security headers, health endpoints and CI checks |
+| Deployment | Git-backed Coolify Compose setup, production environment template, verified database TLS, private API, schema readiness, Caddy routing and CI checks |
 
 English is the default. Users and operators can switch to Bengali. Accounting is BDT only.
 Wallet and AI limits remain in observe mode. Customers can review their own records and payment
@@ -33,8 +33,8 @@ serialization, idempotency keys, RLS and balanced entries.
   paid-order validation and duplicate notifications, suspension and erasure. Provider responses were
   mocked for payment tests.
 - The build and 40 unit tests passed. The live UI suite and both design-gallery suites passed
-  across the tested locales and viewports. Web and API images built successfully. The API image
-  passed readiness against the local PostgreSQL instance using a restricted connection role.
+  across the tested locales and viewports. The production Compose smoke test built both images,
+  verified the restricted PostgreSQL login over TLS and checked routing, readiness and caching.
 - The live browser suite saved and restored a manual draft while offline, then confirmed that
   posting occurred only after reconnection and explicit submission.
 - Android `assembleDebug` passed with JDK 21 and Android SDK/build-tools 36. The signature verified
@@ -42,7 +42,9 @@ serialization, idempotency keys, RLS and balanced entries.
   is a local build artifact. Configure public HTTPS Auth/API values and rebuild for device testing.
   Artifact SHA-256 is `2c94dc86df3bae01eec14a184f10e28bb9c4250b0cdfa5a3f506e6dd778cb8cd`.
 
-External Google OAuth, remote SMTP and operator recovery delivery need staging configuration.
+The [Coolify deployment runbook](DEPLOYMENT_RUNBOOK.md) lists the steps that require the production
+domain and provider credentials. External Google OAuth, remote SMTP and operator recovery delivery
+need staging configuration.
 AI provider quality, actual SSLCOMMERZ sandbox transactions, refund/dispute reconciliation,
 Android installation and device QA, release signing, backup/restore and production deployment
 remain separate validation or operations work. Native checkout and automatic recurring billing

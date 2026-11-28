@@ -29,7 +29,8 @@
     "dev:local": "bash scripts/local-app.sh",
     "local:owner": "bash scripts/local-owner.sh",
     "test:local-auth": "node scripts/test-local-auth.mjs",
-    "privacy:erase": "node --env-file-if-exists=.env --import tsx scripts/erase-account.ts"
+    "privacy:erase": "node --env-file-if-exists=.env --import tsx scripts/erase-account.ts",
+    "test:release": "bash scripts/test-release.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",

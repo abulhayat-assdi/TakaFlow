@@ -1,11 +1,17 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
+  Banknote,
+  Landmark,
+  Smartphone,
+  Wallet as WalletIcon,
+} from 'lucide-react';
+import {
   parseAmount,
   formatBusinessDate,
   normalizeDigits,
   type Locale,
 } from '../../../../packages/shared/src/money';
-import type { Workspace, EventRow } from './types';
+import type { Workspace, EventRow, Catalog, Wallet } from './types';
 import { Field, Notice, Modal, displayMoney } from '../demo/components';
 import { localError, type Copy } from './copy';
 import { request } from './client';
@@ -75,11 +81,15 @@ export function Form({
   submit,
   children,
   button,
+  disabled,
+  tone = 'primary',
 }: {
   c: Copy;
   submit: (data: FormData) => Promise<unknown>;
   children?: ReactNode;
   button?: string;
+  disabled?: boolean;
+  tone?: 'primary' | 'secondary' | 'danger';
 }) {
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
@@ -104,7 +114,7 @@ export function Form({
     <form className="saas-form panel" onSubmit={onSubmit}>
       {children}
       {message && <Notice kind={error ? 'error' : 'success'}>{message}</Notice>}
-      <button className="primary" disabled={busy}>
+      <button className={tone} disabled={busy || disabled}>
         {button ?? c.l('save')}
       </button>
     </form>
@@ -116,84 +126,302 @@ export const catalogName = (
   x: { name_en?: string; name_bn?: string; name?: string },
   locale: Locale,
 ) => (locale === 'bn' ? x.name_bn : x.name_en) || x.name || '—';
+export const providerKinds = ['cash', 'mobile', 'bank'] as const;
+export const providerTones = { cash: 'mint', mobile: 'violet', bank: 'teal' };
+
+export function WalletProviderMark({
+  provider,
+}: {
+  provider?: Pick<Catalog, 'kind' | 'code' | 'logo'>;
+}) {
+  if (provider?.logo)
+    return (
+      <img
+        className="provider-mark image"
+        src={'data:image/webp;base64,' + provider.logo}
+        alt=""
+      />
+    );
+  const Icon =
+    provider?.kind === 'bank'
+      ? Landmark
+      : provider?.kind === 'mobile'
+        ? Smartphone
+        : provider?.kind === 'cash'
+          ? Banknote
+          : WalletIcon;
+  return (
+    <span
+      className="provider-mark"
+      data-provider={provider?.code}
+      aria-hidden="true"
+    >
+      <Icon size={20} />
+    </span>
+  );
+}
+
+export function matchesProvider(provider: Catalog, query: string) {
+  const term = query.trim().toLowerCase();
+  return [provider.name_en, provider.name_bn, provider.code].some((name) =>
+    name?.toLowerCase().includes(term),
+  );
+}
+
+const walletSuffix = (wallet: Wallet) =>
+  wallet.card_last_four || wallet.mobile_number?.slice(-4);
+
+export function walletOptions(wallets: Wallet[]) {
+  return wallets
+    .filter((wallet) => !wallet.archived)
+    .map((wallet) => {
+      const suffix = walletSuffix(wallet);
+      return {
+        id: wallet.id,
+        name: suffix ? `${wallet.name} · •••• ${suffix}` : wallet.name,
+      };
+    });
+}
+
+function WalletIdentifier({
+  kind,
+  code,
+  c,
+  wallet,
+}: {
+  kind?: string;
+  code?: string;
+  c: Copy;
+  wallet?: Wallet;
+}) {
+  if (kind === 'bank')
+    return (
+      <Field label={c.l('cardLastFour')}>
+        <input
+          name="cardLastFour"
+          inputMode="numeric"
+          pattern="[0-9০-৯]{4}"
+          maxLength={4}
+          defaultValue={wallet?.card_last_four ?? ''}
+        />
+      </Field>
+    );
+  if (kind === 'mobile')
+    return (
+      <Field
+        label={c.l(
+          code === 'bkash'
+            ? 'bkashNumber'
+            : code === 'nagad'
+              ? 'nagadNumber'
+              : 'walletMobile',
+        )}
+      >
+        <input
+          name="mobileNumber"
+          type="tel"
+          required={code === 'bkash'}
+          maxLength={24}
+          placeholder="01XXXXXXXXX"
+          defaultValue={wallet?.mobile_number ?? ''}
+        />
+      </Field>
+    );
+  return null;
+}
+
+function walletIdentifier(form: FormData) {
+  const cardLastFour = value(form, 'cardLastFour').trim();
+  const mobileNumber = value(form, 'mobileNumber').trim();
+  return {
+    ...(cardLastFour ? { cardLastFour } : {}),
+    ...(mobileNumber ? { mobileNumber } : {}),
+  };
+}
+
 export function Wallets({ w, c, locale, send }: FinanceProps) {
+  const active = w.providers.filter((provider) => provider.active !== false);
+  const initialProvider =
+    active.find((provider) => provider.kind === 'cash') ?? active[0];
+  const [kind, setKind] = useState(initialProvider?.kind ?? 'cash');
+  const [chosen, setChosen] = useState(initialProvider?.id ?? '');
+  const [query, setQuery] = useState('');
+  const [editing, setEditing] = useState<Wallet | null>(null);
+  const [walletDraft, setWalletDraft] = useState(0);
+  const available = active.filter((provider) => provider.kind === kind);
+  const visible = available.filter((provider) =>
+    matchesProvider(provider, query),
+  );
+  const selected = visible.find((provider) => provider.id === chosen);
+  const editingProvider = w.providers.find(
+    (provider) => provider.id === editing?.provider_id,
+  );
+  const editingKind =
+    editingProvider?.kind ??
+    (editing?.type === 'bank'
+      ? 'bank'
+      : ['bkash', 'nagad', 'rocket'].includes(editing?.type ?? '')
+        ? 'mobile'
+        : undefined);
+
   return (
     <>
       <div className="wallet-grid">
-        {w.wallets.map((x) => (
-          <article key={x.id} className="wallet-card">
-            {w.providers.find((provider) => provider.id === x.provider_id)
-              ?.logo && (
-              <img
-                className="provider-mark image"
-                src={
-                  'data:image/webp;base64,' +
-                  w.providers.find((provider) => provider.id === x.provider_id)
-                    ?.logo
-                }
-                alt=""
-              />
-            )}
-            <strong>{x.name}</strong>
-            <span>{displayMoney(x.balance, locale, w.decimals)}</span>
-            {x.archived && <span>{c.t('archived')}</span>}
-            {(x.archived || x.balance === '0') && (
-              <Form
-                c={c}
-                button={c.t(x.archived ? 'restore' : 'archive')}
-                submit={() =>
-                  send('/api/v1/workspace', {
-                    type: 'archiveWallet',
-                    id: x.id,
-                    archived: !x.archived,
-                  })
-                }
-              />
-            )}
-          </article>
-        ))}
+        {w.wallets.map((wallet) => {
+          const provider = w.providers.find(
+            (item) => item.id === wallet.provider_id,
+          );
+          const suffix = walletSuffix(wallet);
+          return (
+            <article key={wallet.id} className="wallet-card live-wallet-card">
+              <div className="wallet-card-identity">
+                <WalletProviderMark provider={provider} />
+                <div>
+                  <strong>{wallet.name}</strong>
+                  {provider && <small>{catalogName(provider, locale)}</small>}
+                  {suffix && (
+                    <small className="wallet-suffix">•••• {suffix}</small>
+                  )}
+                </div>
+              </div>
+              <strong>
+                {displayMoney(wallet.balance, locale, w.decimals)}
+              </strong>
+              {wallet.archived && <small>{c.t('archived')}</small>}
+              <div className="wallet-card-actions">
+                <button type="button" onClick={() => setEditing(wallet)}>
+                  {c.t('edit')}
+                </button>
+                {(wallet.archived || wallet.balance === '0') && (
+                  <Form
+                    c={c}
+                    tone="secondary"
+                    button={c.t(wallet.archived ? 'restore' : 'archive')}
+                    submit={() =>
+                      send('/api/v1/workspace', {
+                        type: 'archiveWallet',
+                        id: wallet.id,
+                        archived: !wallet.archived,
+                      })
+                    }
+                  />
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
       <h2>{c.t('createWallet')}</h2>
       <Form
         c={c}
-        submit={(f) =>
-          send('/api/v1/ledger', {
+        disabled={!selected}
+        submit={async (form) => {
+          await send('/api/v1/ledger', {
             type: 'wallet',
-            provider: value(f, 'provider'),
-            name: value(f, 'name'),
-            opening: amount(f.get('amount'), true),
-            date: value(f, 'date'),
-          })
-        }
+            provider: value(form, 'provider'),
+            name: value(form, 'name'),
+            opening: amount(form.get('amount'), true),
+            date: value(form, 'date'),
+            ...walletIdentifier(form),
+          });
+          setWalletDraft((draft) => draft + 1);
+        }}
       >
         <fieldset className="provider-fieldset">
           <legend>{c.t('chooseProvider')}</legend>
-          <div className="provider-picker">
-            {w.providers.map((provider, index) => (
-              <label className="provider-choice" key={provider.id}>
-                <input
-                  type="radio"
-                  name="provider"
-                  value={provider.id}
-                  defaultChecked={index === 0}
-                  required
-                />
-                {provider.logo && (
-                  <img
-                    className="provider-mark image"
-                    alt=""
-                    src={'data:image/webp;base64,' + provider.logo}
-                  />
-                )}
-                <span>{catalogName(provider, locale)}</span>
-              </label>
+          <div
+            className="live-choice-bar"
+            role="group"
+            aria-label={c.l('providerType')}
+          >
+            {providerKinds.map((type) => (
+              <button
+                type="button"
+                key={type}
+                data-tone={providerTones[type]}
+                aria-pressed={kind === type}
+                disabled={!active.some((provider) => provider.kind === type)}
+                onClick={() => {
+                  if (type === kind) return;
+                  setKind(type);
+                  setChosen('');
+                  setQuery('');
+                }}
+              >
+                {c.t(type)}
+              </button>
             ))}
           </div>
+          {(kind === 'bank' || available.length > 8) && (
+            <Field label={c.l('providerSearch')}>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </Field>
+          )}
+          {visible.length ? (
+            <div className="provider-picker">
+              {visible.map((provider) => (
+                <label className="provider-choice" key={provider.id}>
+                  <input
+                    type="radio"
+                    name="provider"
+                    value={provider.id}
+                    checked={selected?.id === provider.id}
+                    onChange={() => setChosen(provider.id)}
+                    required
+                  />
+                  <WalletProviderMark provider={provider} />
+                  <span>{catalogName(provider, locale)}</span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <p className="live-empty">{c.l('noProviders')}</p>
+          )}
         </fieldset>
-        <Input name="name" label={c.t('walletName')} />
-        <Input name="amount" label={c.t('openingBalance')} value="0" />
-        <Input name="date" label={c.t('date')} type="date" value={today()} />
+        <div className="form-columns" key={walletDraft}>
+          <Input name="name" label={c.t('walletName')} />
+          <WalletIdentifier
+            key={selected?.id}
+            kind={selected?.kind}
+            code={selected?.code}
+            c={c}
+          />
+          <Input name="amount" label={c.t('openingBalance')} value="0" />
+          <Input name="date" label={c.t('date')} type="date" value={today()} />
+        </div>
       </Form>
+      {editing && (
+        <Modal
+          title={c.l('editWallet')}
+          onClose={() => setEditing(null)}
+          t={c.t}
+        >
+          <Form
+            c={c}
+            submit={async (form) => {
+              await send('/api/v1/workspace', {
+                type: 'walletDetails',
+                id: editing.id,
+                name: value(form, 'name'),
+                ...walletIdentifier(form),
+              });
+              setEditing(null);
+            }}
+          >
+            <Input name="name" label={c.t('walletName')} value={editing.name} />
+            <WalletIdentifier
+              kind={editingKind}
+              code={editingProvider?.code ?? editing.type}
+              c={c}
+              wallet={editing}
+            />
+          </Form>
+        </Modal>
+      )}
     </>
   );
 }
@@ -240,7 +468,7 @@ export function Entry({
   });
   const [key, setKey] = useState(() => crypto.randomUUID());
   const storageKey = 'takaflow.draft.' + user;
-  const ownWallets = w.wallets.filter((x) => !x.archived);
+  const ownWallets = walletOptions(w.wallets);
   const categories = w.categories
     .filter((x) => x.kind === intent)
     .map((x) => ({ ...x, name: catalogName(x, locale) }));

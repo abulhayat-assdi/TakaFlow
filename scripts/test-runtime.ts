@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { createRuntime } from '../apps/api/src/runtime';
 import { Pool } from 'pg';
+import sharp from 'sharp';
 import { pool } from '../apps/api/src/db';
 import { ApiError } from '../apps/api/src/ledger';
 
@@ -167,19 +168,109 @@ try {
     200,
   );
   assert.equal((await call(workspace, 'b')).data.wallets.length, 0);
-  const catalog = await call(admin, 'operator', {
+  const logo = await sharp({
+    create: { width: 32, height: 32, channels: 3, background: '#08765a' },
+  })
+    .png()
+    .toBuffer();
+  const bankProvider = {
     type: 'provider',
     code: 'integration-bank',
     kind: 'bank',
     en: 'Integration bank',
     bn: 'ব্যাংক',
     active: true,
+  };
+  const catalog = await call(admin, 'operator', {
+    ...bankProvider,
+    logo: 'data:image/png;base64,' + logo.toString('base64'),
   });
   assert.equal(catalog.status, 200);
-  assert(
-    (await call(workspace, 'b')).data.providers.some(
-      (x: Json) => x.code === 'integration-bank',
-    ),
+  const bankDirectory = (await call(workspace, 'b')).data.providers;
+  const bank = bankDirectory.find((x: Json) => x.code === 'integration-bank');
+  const bkash = bankDirectory.find((x: Json) => x.code === 'bkash');
+  const nagad = bankDirectory.find((x: Json) => x.code === 'nagad');
+  assert.equal(
+    (await sharp(Buffer.from(bank.logo, 'base64')).metadata()).format,
+    'webp',
+  );
+  const bankWallet = {
+    ...create('0'),
+    provider: bank.id,
+    name: 'Joint bank account',
+  };
+  const firstBank = await call(ledger, 'b', {
+    ...bankWallet,
+    cardLastFour: '০১২৩',
+  });
+  const secondBank = await call(ledger, 'b', {
+    ...bankWallet,
+    name: 'Personal bank account',
+  });
+  assert.equal(firstBank.status, 200, JSON.stringify(firstBank.data));
+  assert.equal(secondBank.status, 200, JSON.stringify(secondBank.data));
+  assert.notEqual(firstBank.data.wallet, secondBank.data.wallet);
+  assert.equal(
+    (await call(ledger, 'b', { ...bankWallet, cardLastFour: '0123456789' }))
+      .status,
+    422,
+  );
+  assert.equal(
+    (await call(ledger, 'b', { ...bankWallet, mobileNumber: '01700001234' }))
+      .status,
+    422,
+  );
+  assert.equal(
+    (await call(ledger, 'b', { ...create('0'), provider: bkash.id })).data.error
+      .code,
+    'BKASH_NUMBER_REQUIRED',
+  );
+  const mobileWallet = await call(ledger, 'b', {
+    ...create('0'),
+    provider: bkash.id,
+    name: 'Personal bKash',
+    mobileNumber: '+৮৮০ ১৭০০-০০১২৩৪',
+  });
+  assert.equal(mobileWallet.status, 200, JSON.stringify(mobileWallet.data));
+  assert.equal(
+    (await call(ledger, 'b', { ...create('0'), provider: nagad.id })).status,
+    200,
+  );
+  const savedWallets = (await call(workspace, 'b')).data.wallets;
+  assert.equal(
+    savedWallets.find((x: Json) => x.id === firstBank.data.wallet)
+      .card_last_four,
+    '0123',
+  );
+  assert.equal(
+    savedWallets.find((x: Json) => x.id === secondBank.data.wallet)
+      .card_last_four,
+    null,
+  );
+  assert.equal(
+    savedWallets.find((x: Json) => x.id === mobileWallet.data.wallet)
+      .mobile_number,
+    '01700001234',
+  );
+  const editBank = {
+    type: 'walletDetails',
+    id: firstBank.data.wallet,
+    name: 'New bank name',
+  };
+  assert.equal((await call(workspace, 'a', editBank)).status, 404);
+  assert.equal((await call(workspace, 'b', editBank)).status, 200);
+  const edited = (await call(workspace, 'b')).data.wallets.find(
+    (x: Json) => x.id === firstBank.data.wallet,
+  );
+  assert.equal(edited.name, editBank.name);
+  assert.equal(edited.card_last_four, null);
+  assert.equal(
+    (
+      await setup.query(
+        "select has_table_privilege('takaflow_operator','public.wallet_details','SELECT') as allowed",
+      )
+    ).rows[0].allowed,
+    false,
   );
   const code = {
     type: 'code',
@@ -334,6 +425,15 @@ try {
   );
   assert.equal(
     (await setup.query('select 1 from auth.users where id=$1', [b])).rowCount,
+    0,
+  );
+  assert.equal(
+    (
+      await setup.query(
+        'select 1 from public.wallet_details where user_id=$1',
+        [b],
+      )
+    ).rowCount,
     0,
   );
   assert.equal(

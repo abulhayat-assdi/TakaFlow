@@ -1,7 +1,26 @@
 import { Pool, type PoolClient } from 'pg';
 import { ApiError } from './ledger';
+const connectionString = process.env.DATABASE_URL;
+const production = process.env.NODE_ENV === 'production';
+const ca = process.env.DATABASE_CA_PEM?.trim();
+if (production && connectionString) {
+  const url = URL.parse(connectionString);
+  if (
+    !url ||
+    !['postgres:', 'postgresql:'].includes(url.protocol) ||
+    [...url.searchParams.keys()].some(
+      (key) => /^ssl/i.test(key) || key === 'uselibpqcompat',
+    )
+  )
+    throw new Error(
+      'Use a PostgreSQL DATABASE_URL without SSL options in production.',
+    );
+}
 export const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString,
+  ...(production || ca
+    ? { ssl: { rejectUnauthorized: true, ...(ca ? { ca } : {}) } }
+    : {}),
   max: 10,
   connectionTimeoutMillis: 5000,
 });

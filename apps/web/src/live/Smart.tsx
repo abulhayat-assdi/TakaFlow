@@ -1,4 +1,5 @@
 import { registerPlugin } from '@capacitor/core';
+import { Mic, Pencil, Square } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Field, Notice } from '../demo/components';
 import { native, request } from './client';
@@ -9,6 +10,7 @@ import {
   amount,
   catalogName,
   value,
+  walletOptions,
   type FinanceProps,
 } from './Finance';
 import { localError, type Copy } from './copy';
@@ -20,7 +22,8 @@ type Recognition = {
   onresult:
     | ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void)
     | null;
-  onerror: (() => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
   start: () => void;
   abort: () => void;
 };
@@ -63,6 +66,8 @@ export function OfflineText({ c, user }: { c: Copy; user: string }) {
   );
 }
 export function Smart({ c, w, locale, token, send, user }: FinanceProps) {
+  const [mode, setMode] = useState<'voice' | 'text'>('voice');
+  const [listening, setListening] = useState(false);
   const [text, setText] = useState(() => readText(user));
   const [rows, setRows] = useState<Item[]>([]);
   const [error, setError] = useState('');
@@ -72,19 +77,23 @@ export function Smart({ c, w, locale, token, send, user }: FinanceProps) {
   const recognition = useRef<Recognition | null>(null);
   useEffect(() => () => recognition.current?.abort(), []);
   function speak() {
+    setError('');
     if (native) {
+      setListening(true);
       void AndroidSpeech.recognize({
         language: locale === 'bn' ? 'bn-BD' : 'en-BD',
-      }).then(
-        ({ transcript }) => {
-          if (transcript) {
-            setText(transcript.slice(0, 4000));
-            setRows([]);
-          }
-          setError('');
-        },
-        () => setError(c.l('speechUnavailable')),
-      );
+      })
+        .then(
+          ({ transcript }) => {
+            if (transcript) {
+              setText(transcript.slice(0, 4000));
+              setRows([]);
+            }
+            setError('');
+          },
+          () => setError(c.l('speechUnavailable')),
+        )
+        .finally(() => setListening(false));
       return;
     }
     const scope = window as unknown as {
@@ -106,9 +115,19 @@ export function Smart({ c, w, locale, token, send, user }: FinanceProps) {
         setRows([]);
         setError('');
       };
-      mic.onerror = () => setError(c.l('speechError'));
+      mic.onerror = (event) => {
+        if (event.error !== 'aborted') setError(c.l('speechError'));
+      };
+      mic.onend = () => {
+        if (recognition.current !== mic) return;
+        recognition.current = null;
+        setListening(false);
+      };
+      setListening(true);
       mic.start();
     } catch {
+      recognition.current = null;
+      setListening(false);
       setError(c.l('speechError'));
     }
   }
@@ -152,41 +171,92 @@ export function Smart({ c, w, locale, token, send, user }: FinanceProps) {
     } catch {}
   }
   return (
-    <section>
-      <h2>
-        {c.t('manualEntry')} · {c.b('smart')}
-      </h2>
-      <Field label={c.b('transcript')}>
-        <textarea
-          value={text}
-          maxLength={4000}
-          onChange={(e) => {
-            setText(e.target.value);
-            setRows([]);
-          }}
-        />
-      </Field>
-      <label className="check-row">
-        <input
-          type="checkbox"
-          checked={assistant}
-          onChange={(event) => setAssistant(event.target.checked)}
-        />
-        {c.l('assistantConsent')}
-      </label>
-      <div className="actions">
-        <button onClick={speak}>{c.b('voice')}</button>
-        <button onClick={() => recognition.current?.abort()}>
-          {c.t('cancel')}
+    <section className="live-smart">
+      <div className="live-smart-modes">
+        <button
+          type="button"
+          aria-pressed={mode === 'voice'}
+          onClick={() => setMode('voice')}
+        >
+          <Mic size={21} aria-hidden="true" />
+          {c.l('voiceMode')}
         </button>
         <button
-          className="primary"
-          disabled={!text.trim()}
-          onClick={() => void parse()}
+          type="button"
+          aria-pressed={mode === 'text'}
+          onClick={() => {
+            recognition.current?.abort();
+            setMode('text');
+          }}
         >
-          {c.l('parse')}
+          <Pencil size={20} aria-hidden="true" />
+          {c.l('textMode')}
         </button>
       </div>
+      {mode === 'voice' && (
+        <div className="live-smart-voice">
+          <button
+            type="button"
+            className="primary live-smart-record"
+            aria-label={listening ? c.t('cancel') : c.b('voice')}
+            disabled={native && listening}
+            onClick={() => (listening ? recognition.current?.abort() : speak())}
+          >
+            {listening ? (
+              <Square size={26} aria-hidden="true" />
+            ) : (
+              <Mic size={33} aria-hidden="true" />
+            )}
+          </button>
+          <div
+            className="live-smart-wave"
+            data-listening={listening}
+            aria-hidden="true"
+          >
+            {[
+              7, 12, 9, 24, 16, 10, 30, 14, 24, 13, 21, 10, 33, 17, 25, 11, 29,
+              16, 12, 22, 8,
+            ].map((height, index) => (
+              <span key={index} style={{ height }} />
+            ))}
+          </div>
+          <h2 aria-live="polite">
+            {listening ? c.l('listening') : c.l('speakTransaction')}
+          </h2>
+          <p>{c.l('speechExample')}</p>
+        </div>
+      )}
+      {(mode === 'text' || text) && (
+        <>
+          <Field label={c.b('transcript')}>
+            <textarea
+              value={text}
+              maxLength={4000}
+              onChange={(e) => {
+                setText(e.target.value);
+                setRows([]);
+              }}
+            />
+          </Field>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={assistant}
+              onChange={(event) => setAssistant(event.target.checked)}
+            />
+            {c.l('assistantConsent')}
+          </label>
+          <div className="actions">
+            <button
+              className="primary"
+              disabled={!text.trim()}
+              onClick={() => void parse()}
+            >
+              {c.l('parse')}
+            </button>
+          </div>
+        </>
+      )}
       {error && <Notice kind="error">{error}</Notice>}
       {rows.length > 0 && (
         <Form c={c} submit={post} button={c.l('post')}>
@@ -239,7 +309,7 @@ export function Smart({ c, w, locale, token, send, user }: FinanceProps) {
               <Field label={c.t('wallet')}>
                 <select required name={'wallet' + i}>
                   <option value="">—</option>
-                  <Options items={w.wallets.filter((x) => !x.archived)} />
+                  <Options items={walletOptions(w.wallets)} />
                 </select>
               </Field>
               <Field label={c.t('category')}>

@@ -1,7 +1,14 @@
 import { createHash } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { z } from 'zod';
-import { ApiError, command, commit, label } from './ledger';
+import {
+  ApiError,
+  command,
+  commit,
+  label,
+  saveWalletDetails,
+  walletDetails,
+} from './ledger';
 import {
   paisaSchema,
   businessDateSchema,
@@ -35,9 +42,10 @@ export async function loadFinance(db: PoolClient, user: string) {
     await owned(
       'select display_name,locale,contact_email,deletion_requested_at from public.profiles where user_id=$1',
     ),
-    await owned(`select a.id,a.name,w.provider_id,a.archived,coalesce(sum(l.amount_paisa),0)::text balance from public.wallets w
+    await owned(`select a.id,a.name,w.provider_id,w.type,a.archived,d.card_last_four,d.mobile_number,coalesce(sum(l.amount_paisa),0)::text balance from public.wallets w
   join public.accounts a using(id,user_id) left join public.ledger_entries l on (a.user_id,a.id)=(l.user_id,l.account_id)
-  where a.user_id=$1 group by a.id,w.provider_id order by a.name`),
+  left join public.wallet_details d on (d.user_id,d.wallet_id)=(w.user_id,w.id)
+  where a.user_id=$1 group by a.id,w.id,d.wallet_id order by a.name,a.id`),
     await history(db, user, { limit: 20 }),
     await owned(`select c.id,c.name,c.kind,c.template_id,t.name_en,t.name_bn from public.categories c left join public.category_templates t on c.template_id=t.id
   where c.user_id=$1 and (t.active or c.template_id is null) order by c.name`),
@@ -63,10 +71,14 @@ export async function loadFinance(db: PoolClient, user: string) {
   ];
   const providers = (
     await db.query(
-      "select id,code,name_en,name_bn,kind,encode(logo_webp,'base64') logo from public.wallet_providers where active order by name_en",
+      "select id,code,name_en,name_bn,kind,active,encode(logo_webp,'base64') logo from public.wallet_providers where active or id in (select provider_id from public.wallets where user_id=$1) order by name_en",
+      [user],
     )
   ).rows;
-  const monthly = await report(db, user, day().slice(0, 7) + '-01', day());
+  const asOf = day();
+  const monthStart = asOf.slice(0, 7) + '-01';
+  const monthly = await report(db, user, monthStart, asOf);
+  const monthlyBreakdown = await breakdown(db, user, monthStart, asOf);
   const decimals = (
     await db.query('select public.takaflow_decimal_display() value')
   ).rows[0].value;
@@ -84,6 +96,7 @@ export async function loadFinance(db: PoolClient, user: string) {
     cases,
     providers,
     monthly,
+    monthlyBreakdown,
   };
 }
 export async function history(
@@ -217,6 +230,12 @@ export const mutation = z.discriminatedUnion('type', [
     type: z.literal('profile'),
     name: label,
     locale: z.enum(['en', 'bn']),
+  }),
+  z.strictObject({
+    type: z.literal('walletDetails'),
+    id: z.uuid(),
+    name: label,
+    ...walletDetails,
   }),
   z.strictObject({
     type: z.literal('archiveWallet'),
@@ -379,6 +398,25 @@ async function applyMutation(
         [user, input.name, input.locale],
       );
       break;
+    case 'walletDetails': {
+      const wallet = (
+        await db.query(
+          `select coalesce(p.kind,case when w.type='bank' then 'bank'
+            when w.type in ('bkash','nagad','rocket') then 'mobile' else 'cash' end) kind,
+            coalesce(p.code,w.type) code
+            from public.wallets w left join public.wallet_providers p on p.id=w.provider_id
+            where w.user_id=$1 and w.id=$2`,
+          [user, input.id],
+        )
+      ).rows[0];
+      if (!wallet) throw new ApiError('NOT_FOUND', 404);
+      await saveWalletDetails(db, user, input.id, wallet, input);
+      await db.query(
+        "update public.accounts set name=$3 where user_id=$1 and id=$2 and kind='wallet'",
+        [user, input.id, input.name],
+      );
+      break;
+    }
     case 'archiveWallet':
       if (
         input.archived &&

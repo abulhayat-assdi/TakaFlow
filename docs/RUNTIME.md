@@ -25,30 +25,13 @@ sensitive-action step-up locally, start the stack with
 and operator sign-in on the running local stack with a disposable account. Set
 `TAKAFLOW_LOCAL_ADMIN_PASSWORD_ONLY=0` on the test command too when testing actual TOTP.
 
-## Configure a staging instance
+## Configure staging and production
 
-1. Apply all `supabase/migrations/` files in chronological order with the migration owner.
-   Provision a separate API database login and grant membership in `takaflow_customer`,
-   `takaflow_operator` and `takaflow_billing`. Keep it out of the browser. The login needs no table
-   ownership, superuser, role administration or bypass-RLS privilege. Use a verified TLS connection.
-2. Configure the Supabase redirect allowlist for the public app root, its admin path and
-   `com.takaflow.app://auth/callback` if testing Android. Configure Google OAuth, email verification,
-   MFA and SMTP. Enable confirmation, set the email OTP length to six digits, and paste
-   [the confirmation template](../supabase/templates/confirmation.html) into **Confirm signup**.
-   Set the email OTP expiry to 600 seconds and the resend interval to 60 seconds for parity with
-   local development. Verify real mail delivery on staging. [Supabase email templates](https://supabase.com/docs/guides/auth/auth-email-templates)
-   explains the token variable. Web recovery uses PKCE. For operator-triggered recovery, set the email template to
-   link to `{{ .RedirectTo }}?token_hash={{ .TokenHash }}&type=recovery` and use the fixed app root
-   in `AUTH_RECOVERY_URL`. Test both customer- and operator-triggered recovery with that template.
-3. Copy `.env.example` to `.env` and fill its values with staging settings. Supply a random
-   server-only `PROMO_SECRET` of at least 32 characters. Preserve it across instances and restarts.
-4. Start the backend with `npm run api`. For separate local Vite use
-   `VITE_API_BASE_URL=http://localhost:3001`. For a same-origin deployment use the included
-   `compose.yaml` and expose it through the HTTPS reverse proxy on your hosting platform.
-5. After the owner has verified their email, provision their identity out of band in
-   `control.operator_memberships`. Enter the real Auth user UUID as a SQL parameter and choose
-   role `owner`. The console requires a verified TOTP session. Support, billing, catalog and audit
-   roles have narrower server-side permissions.
+Follow the [Coolify deployment runbook](DEPLOYMENT_RUNBOOK.md) for database migrations,
+the restricted database login, SMTP and Auth templates, resource variables, HTTPS and owner
+provisioning. The same container definition works in staging and production with distinct
+configuration. For a manual Vite or Android build, set `VITE_SUPABASE_URL` and
+`VITE_SUPABASE_PUBLISHABLE_KEY`; set `VITE_API_BASE_URL` for a separate HTTPS API origin.
 
 ### Operator sign-in
 

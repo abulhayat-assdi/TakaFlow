@@ -3,7 +3,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
-const output = 'docs/evidence/screenshots';
+const output =
+  process.env.TAKAFLOW_UI_EVIDENCE_DIR ?? 'docs/evidence/screenshots';
 await mkdir(output, { recursive: true });
 const server = spawn(
   process.execPath,

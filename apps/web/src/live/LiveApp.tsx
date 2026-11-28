@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
-  ArrowDownLeft,
-  ArrowUpRight,
+  ArrowLeft,
+  Bell,
+  House,
+  Menu,
+  Mic,
   ChartNoAxesCombined,
   CircleHelp,
   CreditCard,
@@ -13,17 +16,13 @@ import {
   PieChart,
   Plus,
   Settings,
-  Sparkles,
   Tags,
   Wallet,
 } from 'lucide-react';
 import type { Session } from '@supabase/supabase-js';
-import {
-  formatBusinessDate,
-  type Locale,
-} from '../../../../packages/shared/src/money';
+import { type Locale } from '../../../../packages/shared/src/money';
 import { useSaasLocale } from '../demo/locale';
-import { Notice, displayMoney } from '../demo/components';
+import { Modal, Notice, displayMoney } from '../demo/components';
 import { AuthGate } from './AuthGate';
 import { LiveAdmin } from './LiveAdmin';
 import { liveCopy, localError, type Copy } from './copy';
@@ -37,13 +36,15 @@ import {
   CatalogEditor,
   Form,
   Input,
-  intentName,
   value,
   type FinanceProps,
 } from './Finance';
 import { Smart, OfflineText } from './Smart';
 import type { Workspace } from './types';
+import { Home } from './Home';
+import { Privacy } from './Privacy';
 import './live.css';
+import './customer.css';
 
 const tabs = [
   'overview',
@@ -64,7 +65,7 @@ const tabIcons = {
   wallets: Wallet,
   manual: Plus,
   transactions: List,
-  smart: Sparkles,
+  smart: Mic,
   categories: Tags,
   budgets: PieChart,
   reports: ChartNoAxesCombined,
@@ -72,12 +73,31 @@ const tabIcons = {
   myPlan: CreditCard,
   support: CircleHelp,
 } satisfies Record<Tab, typeof Wallet>;
+const mobileTabs = ['overview', 'reports', 'smart', 'transactions'] as const;
+const moreTabs = tabs.filter(
+  (tab) => !mobileTabs.some((mobile) => mobile === tab),
+);
+const tabTones: Record<Tab, string> = {
+  overview: 'mint',
+  wallets: 'teal',
+  manual: 'mint',
+  transactions: 'blue',
+  smart: 'violet',
+  categories: 'violet',
+  budgets: 'amber',
+  reports: 'blue',
+  settings: 'teal',
+  myPlan: 'mint',
+  support: 'amber',
+};
 function Customer({
   session,
   c,
   locale,
+  toggle,
 }: {
   session: Session;
+  toggle: () => void;
   c: Copy;
   locale: Locale;
 }) {
@@ -87,6 +107,12 @@ function Customer({
       ? 'myPlan'
       : 'overview',
   );
+  const [more, setMore] = useState(false);
+  function navigate(next: Tab) {
+    setTab(next);
+    setMore(false);
+    if (next !== tab) window.scrollTo(0, 0);
+  }
   const [failure, setFailure] = useState<unknown>(null);
   const [retry, setRetry] = useState(0);
   const token = session.access_token;
@@ -159,6 +185,9 @@ function Customer({
           />
           <p>{w.profile.contact_email} · BDT · Asia/Dhaka</p>
         </Form>
+        <p>
+          <a href="/privacy">{c.b('privacy')}</a>
+        </p>
         {w.profile.deletion_requested_at ? (
           <Notice>{c.l('deletionPending')}</Notice>
         ) : (
@@ -209,14 +238,54 @@ function Customer({
   };
   return (
     <div className="live-workspace">
+      <header className="live-mobile-header">
+        {tab === 'overview' ? (
+          <a href="/" className="live-brand">
+            <span className="brand-mark">
+              <Leaf size={19} aria-hidden="true" />
+            </span>
+            TakaFlow
+          </a>
+        ) : (
+          <div className="live-mobile-title">
+            <button
+              className="customer-icon-button"
+              onClick={() => navigate('overview')}
+              aria-label={c.l('backToHome')}
+            >
+              <ArrowLeft size={21} aria-hidden="true" />
+            </button>
+            <span>{label(tab)}</span>
+          </div>
+        )}
+        <div className="live-mobile-actions">
+          <button
+            className="customer-language"
+            onClick={toggle}
+            lang={locale === 'en' ? 'bn' : 'en'}
+          >
+            {locale === 'en' ? 'বাংলা' : 'English'}
+          </button>
+          {tab === 'overview' && (
+            <button
+              className="customer-icon-button"
+              onClick={() => navigate('support')}
+              aria-label={c.t('support')}
+            >
+              <Bell size={20} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </header>
       <nav className="live-nav" aria-label={c.b('navigation')}>
         {tabs.map((name) => {
           const Icon = tabIcons[name];
           return (
             <button
               key={name}
+              data-tone={tabTones[name]}
               aria-current={tab === name ? 'page' : undefined}
-              onClick={() => setTab(name)}
+              onClick={() => navigate(name)}
             >
               <Icon size={17} aria-hidden="true" />
               <span>{label(name)}</span>
@@ -225,7 +294,9 @@ function Customer({
         })}
       </nav>
       <div className="live-content">
-        <h1>{label(tab)}</h1>
+        {tab !== 'overview' && (
+          <h1 className="live-customer-title">{label(tab)}</h1>
+        )}
         {Boolean(failure) && (
           <Notice kind="error">
             {localError(failure, c)}{' '}
@@ -235,79 +306,87 @@ function Customer({
           </Notice>
         )}
         {tab === 'overview' ? (
-          <>
-            <div className="live-welcome">
-              <div>
-                <h2>{w.profile.display_name || w.profile.contact_email}</h2>
-                <p>{c.b('subtitle')}</p>
-              </div>
-              <button
-                className="primary"
-                onClick={() => setTab(w.wallets.length ? 'manual' : 'wallets')}
-              >
-                {w.wallets.length ? c.b('manual') : c.t('createWallet')}
-              </button>
-            </div>
-            <div className="stats live-stats">
-              <article className="balance-card">
-                <span className="live-metric-label">
-                  <Wallet size={19} aria-hidden="true" />
-                  {c.b('total')}
-                </span>
-                <strong>
-                  {displayMoney(
-                    w.wallets.reduce((n, x) => n + BigInt(x.balance), 0n),
-                    locale,
-                    w.decimals,
-                  )}
-                </strong>
-              </article>
-              {(['income', 'expense'] as const).map((k) => (
-                <article className="stat-card" key={k}>
-                  <span className="live-metric-label">
-                    {k === 'income' ? (
-                      <ArrowDownLeft size={19} aria-hidden="true" />
-                    ) : (
-                      <ArrowUpRight size={19} aria-hidden="true" />
-                    )}
-                    {c.t(k)}
-                  </span>
-                  <strong>
-                    {displayMoney(w.monthly[k], locale, w.decimals)}
-                  </strong>
-                </article>
-              ))}
-            </div>
-            <section className="panel live-recent">
-              <div className="live-section-heading">
-                <h2>{c.b('recent')}</h2>
-                <button onClick={() => setTab('transactions')}>
-                  {c.b('transactions')}
-                </button>
-              </div>
-              {w.transactions.length ? (
-                <ul className="live-recent-list">
-                  {w.transactions.slice(0, 5).map((x) => (
-                    <li key={x.id}>
-                      <div>
-                        <strong>{x.note || intentName(c, x.intent)}</strong>
-                        <small>{formatBusinessDate(x.date, locale)}</small>
-                      </div>
-                      <strong>
-                        {displayMoney(x.amount, locale, w.decimals)}
-                      </strong>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="live-empty">{c.l('noRecords')}</p>
-              )}
-            </section>
-          </>
+          <Home
+            w={w}
+            c={c}
+            locale={locale}
+            openRecent={() =>
+              navigate(
+                w.wallets.some((wallet) => !wallet.archived)
+                  ? 'transactions'
+                  : 'wallets',
+              )
+            }
+          />
         ) : (
           views[tab]()
         )}
       </div>
+      <nav className="live-mobile-nav" aria-label={c.b('navigation')}>
+        {mobileTabs.map((name) => {
+          const Icon =
+            name === 'overview'
+              ? House
+              : name === 'reports'
+                ? ChartNoAxesCombined
+                : name === 'transactions'
+                  ? Wallet
+                  : Mic;
+          return (
+            <button
+              key={name}
+              className={name === 'smart' ? 'live-mobile-mic' : undefined}
+              aria-current={tab === name ? 'page' : undefined}
+              onClick={() => navigate(name)}
+            >
+              <span className="live-mobile-nav-icon">
+                <Icon size={name === 'smart' ? 25 : 20} aria-hidden="true" />
+              </span>
+              <span>
+                {name === 'overview'
+                  ? c.l('home')
+                  : name === 'reports'
+                    ? c.l('mobileReports')
+                    : label(name)}
+              </span>
+            </button>
+          );
+        })}
+        <button
+          aria-haspopup="dialog"
+          aria-expanded={more}
+          aria-current={moreTabs.includes(tab) ? 'page' : undefined}
+          onClick={() => setMore(true)}
+        >
+          <span className="live-mobile-nav-icon">
+            <Menu size={20} aria-hidden="true" />
+          </span>
+          <span>{c.b('more')}</span>
+        </button>
+      </nav>
+      {more && (
+        <Modal title={c.b('more')} onClose={() => setMore(false)} t={c.t}>
+          <div className="live-more-actions">
+            {moreTabs.map((name) => {
+              const Icon = tabIcons[name];
+              return (
+                <button
+                  key={name}
+                  aria-current={tab === name ? 'page' : undefined}
+                  onClick={() => navigate(name)}
+                >
+                  <Icon size={19} aria-hidden="true" />
+                  <span>{label(name)}</span>
+                </button>
+              );
+            })}
+            <button className="danger" onClick={() => void auth?.signOut()}>
+              <LogOut size={19} aria-hidden="true" />
+              <span>{c.l('signOut')}</span>
+            </button>
+          </div>
+        </Modal>
+      )}
     </div>
   );
 }
@@ -431,6 +510,7 @@ export default function LiveApp() {
   const c = liveCopy(locale);
   const admin =
     location.pathname === '/admin' || location.pathname.startsWith('/admin/');
+  const privacy = ['/privacy', '/privacy/'].includes(location.pathname);
   const [signedIn, setSignedIn] = useState(false);
   useEffect(() => {
     const listener = auth?.onAuthStateChange((_event, session) =>
@@ -456,7 +536,7 @@ export default function LiveApp() {
             {locale === 'en' ? 'বাংলা' : 'English'}
           </button>
           {signedIn && (
-            <button onClick={() => void auth?.signOut()}>
+            <button className="danger" onClick={() => void auth?.signOut()}>
               <LogOut size={16} />
               {c.l('signOut')}
             </button>
@@ -464,25 +544,30 @@ export default function LiveApp() {
         </div>
       </header>
       <main id="live-main" tabIndex={-1}>
-        <AuthGate c={c} admin={admin}>
-          {(session) =>
-            admin ? (
-              <LiveAdmin
-                key={session.user.id}
-                token={session.access_token}
-                c={c}
-                locale={locale}
-              />
-            ) : (
-              <Customer
-                key={session.user.id}
-                session={session}
-                c={c}
-                locale={locale}
-              />
-            )
-          }
-        </AuthGate>
+        {privacy ? (
+          <Privacy c={c} locale={locale} />
+        ) : (
+          <AuthGate c={c} admin={admin}>
+            {(session) =>
+              admin ? (
+                <LiveAdmin
+                  key={session.user.id}
+                  token={session.access_token}
+                  c={c}
+                  locale={locale}
+                />
+              ) : (
+                <Customer
+                  key={session.user.id}
+                  session={session}
+                  toggle={toggle}
+                  c={c}
+                  locale={locale}
+                />
+              )
+            }
+          </AuthGate>
+        )}
       </main>
     </div>
   );

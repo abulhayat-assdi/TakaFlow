@@ -10,7 +10,7 @@ export type Catalog = {
   code: string;
   name_en: string;
   name_bn: string;
-  kind: string;
+  kind: 'cash' | 'mobile' | 'bank' | 'income' | 'expense';
   active: boolean;
   version: number;
   logo?: string;
@@ -24,6 +24,16 @@ export type EventRow = {
   reverses_id: string | null;
   reversed?: boolean;
 };
+export type Wallet = {
+  id: string;
+  name: string;
+  balance: string;
+  archived: boolean;
+  provider_id: string | null;
+  type: string;
+  card_last_four: string | null;
+  mobile_number: string | null;
+};
 export type Workspace = {
   decimals: boolean;
   profile: {
@@ -32,13 +42,7 @@ export type Workspace = {
     contact_email: string;
     deletion_requested_at: string | null;
   };
-  wallets: {
-    id: string;
-    name: string;
-    balance: string;
-    archived: boolean;
-    provider_id: string;
-  }[];
+  wallets: Wallet[];
   categories: Category[];
   providers: Catalog[];
   sources: { id: string; name: string }[];
@@ -67,4 +71,11 @@ export type Workspace = {
   }[];
   cases: { id: string; subject: string; resolved: boolean }[];
   monthly: { income: string; expense: string };
+  monthlyBreakdown: {
+    id: string | null;
+    name: string | null;
+    name_en?: string | null;
+    name_bn?: string | null;
+    total: string;
+  }[];
 };

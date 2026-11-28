@@ -1,5 +1,6 @@
 :8080 {
  encode zstd gzip
+ root * /srv
  header {
   X-Content-Type-Options nosniff
   Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'"
@@ -11,8 +12,14 @@
  handle @backend {
   reverse_proxy api:3001
  }
+ handle /assets/* {
+  header Cache-Control "public, max-age=31536000, immutable" {
+   match status 2xx 304
+  }
+  file_server
+ }
  handle {
-  root * /srv
+  header Cache-Control "no-cache"
   try_files {path} /index.html
   file_server
  }

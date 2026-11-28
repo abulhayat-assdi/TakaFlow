@@ -1,9 +1,28 @@
+# Git-backed Docker Compose application for Coolify. Route the public domain to web:8080.
 services:
   api:
     build:
       context: .
       target: api
-    env_file: ${TAKAFLOW_ENV_FILE:-.env}
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: '3001'
+      SUPABASE_URL: ${SUPABASE_URL:?Set the HTTPS Supabase project URL}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set the Supabase publishable key}
+      DATABASE_URL: ${DATABASE_URL:?Set the PostgreSQL URL for takaflow_runtime}
+      DATABASE_CA_PEM: ${DATABASE_CA_PEM:-}
+      PUBLIC_APP_URL: ${PUBLIC_APP_URL:?Set the public HTTPS web origin}
+      PUBLIC_API_URL: ${PUBLIC_APP_URL:?Set the public HTTPS web origin}
+      ALLOWED_ORIGINS: ${PUBLIC_APP_URL:?Set the public HTTPS web origin}
+      AUTH_RECOVERY_URL: ${PUBLIC_APP_URL:?Set the public HTTPS web origin}/
+      PROMO_SECRET: ${PROMO_SECRET:?Set a stable random secret of at least 32 characters}
+      AI_COMPLETIONS_URL: ${AI_COMPLETIONS_URL:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_PROVIDER_API_KEY: ${AI_PROVIDER_API_KEY:-}
+      SSLCOMMERZ_MODE: ${SSLCOMMERZ_MODE:-}
+      SSLCOMMERZ_STORE_ID: ${SSLCOMMERZ_STORE_ID:-}
+      SSLCOMMERZ_STORE_PASSWORD: ${SSLCOMMERZ_STORE_PASSWORD:-}
     restart: unless-stopped
     healthcheck:
       test:
@@ -13,20 +32,36 @@ services:
           '-e',
           "fetch('http://127.0.0.1:3001/health/ready').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))",
         ]
-      interval: 30s
-      timeout: 5s
-      retries: 3
+      interval: 20s
+      timeout: 8s
+      retries: 5
+      start_period: 10s
   web:
     build:
       context: .
       target: web
       args:
-        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
-        PUBLIC_SUPABASE_ANON: ${VITE_SUPABASE_PUBLISHABLE_KEY}
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
-    ports:
-      - '127.0.0.1:8080:8080'
+        VITE_SUPABASE_URL: ${SUPABASE_URL:?Set the HTTPS Supabase project URL}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?Set the Supabase publishable key}
+        VITE_SUPPORT_EMAIL: ${PUBLIC_SUPPORT_EMAIL:?Set the public support email}
+        VITE_GOOGLE_SIGN_IN_ENABLED: ${GOOGLE_SIGN_IN_ENABLED:-false}
+    expose:
+      - '8080'
     depends_on:
       api:
         condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '-q',
+          '-O',
+          '/dev/null',
+          'http://127.0.0.1:8080/health/live',
+        ]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     restart: unless-stopped

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { chromium } from 'playwright';
+import sharp from 'sharp';
 
 const origin = 'http://127.0.0.1:5180';
 const server = spawn(
@@ -30,6 +31,46 @@ const id = '9710b705-825c-4d81-9b6d-2c7c75baa001';
 const provider = '9710b705-825c-4d81-9b6d-2c7c75baa002';
 const category = '9710b705-825c-4d81-9b6d-2c7c75baa003';
 const wallet = '9710b705-825c-4d81-9b6d-2c7c75baa004';
+const bank = '9710b705-825c-4d81-9b6d-2c7c75baa005';
+const logo = sharp({
+  create: { width: 24, height: 24, channels: 3, background: '#21718b' },
+});
+const png = await logo.clone().png().toBuffer();
+const webp = await logo.webp().toBuffer();
+const providers = [
+  {
+    id: provider,
+    code: 'cash',
+    name_en: 'Cash',
+    name_bn: 'নগদ',
+    kind: 'cash',
+    active: true,
+  },
+  {
+    id: '9710b705-825c-4d81-9b6d-2c7c75baa006',
+    code: 'bkash',
+    name_en: 'bKash',
+    name_bn: 'বিকাশ',
+    kind: 'mobile',
+    active: true,
+  },
+  {
+    id: '9710b705-825c-4d81-9b6d-2c7c75baa007',
+    code: 'nagad',
+    name_en: 'Nagad',
+    name_bn: 'নগদ',
+    kind: 'mobile',
+    active: true,
+  },
+  {
+    id: bank,
+    code: 'first-bank',
+    name_en: 'First Bank',
+    name_bn: 'প্রথম ব্যাংক',
+    kind: 'bank',
+    active: true,
+  },
+];
 const user = {
   id,
   email: 'customer@example.test',
@@ -76,6 +117,19 @@ try {
     args: ['--no-sandbox'],
   });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await page.addInitScript(() => {
+    window.SpeechRecognition = class {
+      start() {
+        queueMicrotask(() => {
+          this.onresult({ results: [[{ transcript: 'I spent 50 taka' }]] });
+          this.onend();
+        });
+      }
+      abort() {
+        this.onend?.();
+      }
+    };
+  });
   const errors = [];
   let lastEntry;
   let signedIn = false;
@@ -94,7 +148,26 @@ try {
     assert(signedIn);
     assert.equal(route.request().headers().authorization, 'Bearer ' + token);
     const path = new URL(route.request().url()).pathname;
-    if (path === '/api/admin/v1/workspace')
+    if (path === '/api/admin/v1/workspace') {
+      if (route.request().method() === 'POST') {
+        const data = route.request().postDataJSON();
+        assert.equal(data.kind, 'bank');
+        assert.equal(
+          data.logo,
+          'data:image/png;base64,' + png.toString('base64'),
+        );
+        providers.push({
+          id: crypto.randomUUID(),
+          code: data.code,
+          name_en: data.en,
+          name_bn: data.bn,
+          kind: data.kind,
+          active: data.active,
+          version: 1,
+          logo: webp.toString('base64'),
+        });
+        return route.fulfill({ json: { ok: true } });
+      }
       return route.fulfill({
         json: {
           role: 'owner',
@@ -107,7 +180,7 @@ try {
             },
           ],
           categories: [],
-          providers: [],
+          providers,
           plans: [],
           codes: [],
           grants: [],
@@ -116,6 +189,7 @@ try {
           bills: [],
         },
       });
+    }
     if (path === '/api/v1/ledger') {
       const data = route.request().postDataJSON();
       assert.match(
@@ -124,11 +198,16 @@ try {
       );
       if (data.type === 'wallet')
         wallets.push({
-          id: wallet,
+          id: wallets.length ? crypto.randomUUID() : wallet,
           name: data.name,
           balance: data.opening,
-          provider_id: provider,
+          provider_id: data.provider,
           archived: false,
+          mobile_number: data.mobileNumber ?? null,
+          card_last_four:
+            data.cardLastFour?.replace(/[০-৯]/g, (digit) =>
+              String('০১২৩৪৫৬৭৮৯'.indexOf(digit)),
+            ) ?? null,
         });
       if (data.type === 'entries') {
         lastEntry = data.items[0];
@@ -160,21 +239,59 @@ try {
         goals: [],
         recurring: [],
         cases: [],
-        providers: [{ id: provider, name_en: 'Cash', name_bn: 'নগদ' }],
+        providers,
         monthly: { income: '0', expense: transactions.length ? '25050' : '0' },
+        monthlyBreakdown: transactions.length
+          ? [{ id: category, name: 'Food', name_bn: 'খাবার', total: '25050' }]
+          : [],
       },
     });
   });
+  await page.goto(origin + '/privacy');
+  await page
+    .getByRole('heading', { name: 'Privacy & data', exact: true })
+    .waitFor();
+  await page.getByRole('button', { name: 'বাংলা', exact: true }).click();
+  await page
+    .getByRole('heading', { name: 'গোপনীয়তা ও তথ্য', exact: true })
+    .waitFor();
+  await page.getByRole('button', { name: 'English', exact: true }).click();
   await page.goto(origin);
   await page.getByRole('textbox', { name: 'Email' }).fill(user.email);
   await page.getByLabel('Password', { exact: true }).fill('fixture-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  const bottom = page.locator('.live-mobile-nav');
+  await page.getByRole('heading', { name: /Ayesha/ }).waitFor();
+  await page.setViewportSize({ width: 358, height: 624 });
+  assert.deepEqual(await bottom.getByRole('button').allTextContents(), [
+    'Home',
+    'Reports',
+    'Smart Entry',
+    'Transactions',
+    'More',
+  ]);
+  assert(await page.locator('.live-nav').isHidden());
+  await page.getByRole('button', { name: 'Hide balance' }).click();
+  await page.getByRole('button', { name: 'Show balance' }).click();
+  await bottom.getByRole('button', { name: 'Smart Entry' }).click();
+  await page.getByRole('button', { name: 'Voice', exact: true }).click();
+  assert.equal(
+    await page.getByLabel('Your transaction text').inputValue(),
+    'I spent 50 taka',
+  );
+  await page.getByRole('button', { name: 'Type entry' }).click();
+  await page.getByLabel('Your transaction text').fill('I spent on lunch');
+  await bottom.getByRole('button', { name: 'Home', exact: true }).click();
   await page.getByRole('button', { name: 'Add a wallet', exact: true }).click();
   await page.getByLabel('Your wallet name').fill('Cash home');
   await page.getByLabel('Opening balance (BDT)').fill('১০০০');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByText('Cash home', { exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Manual entry', exact: true }).click();
+  await bottom.getByRole('button', { name: 'More', exact: true }).click();
+  const more = page.getByRole('dialog', { name: 'More' });
+  await more.getByRole('button', { name: 'Wallets', exact: true }).waitFor();
+  await more.getByRole('button', { name: 'Sign out', exact: true }).waitFor();
+  await more.getByRole('button', { name: 'Manual entry', exact: true }).click();
   await page.locator('select[name=wallet]').selectOption(wallet);
   await page.locator('select[name=category]').selectOption(category);
   await page.getByLabel('Amount (BDT)').fill('২৫০.৫০');
@@ -192,6 +309,17 @@ try {
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByText('Saved.', { exact: true }).waitFor();
   assert.equal(lastEntry.amount, '25050');
+  await bottom.getByRole('button', { name: 'Home', exact: true }).click();
+  const chart = page.getByRole('region', { name: 'This month’s spending' });
+  await chart.getByText('100%', { exact: true }).waitFor();
+  assert(
+    await page.evaluate(
+      () =>
+        document.querySelector('.customer-spending').getBoundingClientRect()
+          .bottom <=
+        document.querySelector('.live-mobile-nav').getBoundingClientRect().top,
+    ),
+  );
   await page.getByRole('button', { name: 'বাংলা', exact: true }).click();
   await page.getByRole('button', { name: 'লেনদেন', exact: true }).click();
   await page.getByText('Lunch', { exact: false }).waitFor();
@@ -199,7 +327,9 @@ try {
     await page.setViewportSize({ width, height: 844 });
     assert(
       await page.evaluate(() => {
-        const nav = document.querySelector('.live-nav');
+        const nav = document.querySelector(
+          innerWidth < 768 ? '.live-mobile-nav' : '.live-nav',
+        );
         return (
           document.documentElement.scrollWidth <= innerWidth &&
           nav &&
@@ -223,9 +353,101 @@ try {
       `Admin layout overflows at ${width}px`,
     );
   }
+  await page.getByRole('button', { name: 'English', exact: true }).click();
+  const providerNav = page.getByRole('button', {
+    name: 'Wallet providers',
+    exact: true,
+  });
+  const idleStyle = await providerNav.evaluate(
+    (button) => getComputedStyle(button).backgroundColor,
+  );
+  await providerNav.hover();
+  await page.waitForFunction((idle) => {
+    const hovered = document.querySelector('.live-admin-nav button:hover');
+    return hovered && getComputedStyle(hovered).backgroundColor !== idle;
+  }, idleStyle);
+  await providerNav.click();
+  assert.equal(await providerNav.getAttribute('aria-pressed'), 'true');
+  const form = page
+    .locator('form')
+    .filter({ has: page.getByRole('heading', { name: 'Add provider' }) });
+  await form.getByLabel('Code', { exact: true }).fill('second-bank');
+  await form.getByLabel('English name').fill('Second Bank');
+  await form.getByLabel('Bengali name').fill('দ্বিতীয় ব্যাংক');
+  await form.getByLabel('Type').selectOption('bank');
+  await form
+    .getByLabel('Provider logo')
+    .setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: png });
+  await form.locator('img').waitFor();
+  await form.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByRole('heading', { name: 'Second Bank' }).waitFor();
+  await page.getByRole('button', { name: 'Bank', exact: true }).click();
+  assert.equal(
+    await page.getByRole('heading', { name: 'Cash', exact: true }).count(),
+    0,
+  );
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `Provider editor overflows at ${width}px`,
+    );
+  }
+  await page.goto(origin);
+  await page.getByRole('button', { name: 'Wallets', exact: true }).click();
+  await page.getByRole('button', { name: 'Bank', exact: true }).click();
+  const bankSearch = page.getByLabel('Search providers');
+  await bankSearch.fill('Second');
+  assert.equal(
+    await page.getByRole('radio', { name: 'First Bank' }).count(),
+    0,
+  );
+  await page.getByRole('radio', { name: 'Second Bank' }).check();
+  assert.equal(
+    await page
+      .locator('.provider-choice:has(input:checked) img')
+      .evaluate((image) => image.decode().then(() => image.naturalWidth)),
+    24,
+  );
+  await page.getByLabel('Your wallet name').fill('Personal bank');
+  await page.getByLabel('Card’s last 4 digits (optional)').fill('০১২৩');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByText('•••• 0123', { exact: true }).waitFor();
+  await page.getByLabel('Your wallet name').fill('Joint bank');
+  await page.getByLabel('Card’s last 4 digits (optional)').fill('');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByText('Joint bank', { exact: true }).waitFor();
+  await page
+    .getByRole('button', { name: 'Mobile wallet', exact: true })
+    .click();
+  await page.getByRole('radio', { name: 'bKash' }).check();
+  await page.getByLabel('Your wallet name').fill('Personal bKash');
+  const bkash = page.getByLabel('bKash number');
+  assert(await bkash.evaluate((input) => input.required));
+  await bkash.fill('01700004321');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByText('•••• 4321', { exact: true }).waitFor();
+  await page.getByRole('radio', { name: 'Nagad' }).check();
+  const nagad = page.getByLabel('Nagad number (optional)');
+  assert.equal(await nagad.inputValue(), '');
+  assert.equal(await nagad.evaluate((input) => input.required), false);
+  await page.getByLabel('Your wallet name').fill('Personal Nagad');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
+  await page.getByText('Personal Nagad', { exact: true }).waitFor();
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `Wallet editor overflows at ${width}px`,
+    );
+  }
   assert.deepEqual(errors, []);
   console.log(
-    'PASS: authenticated live UI, wallet creation, Bengali amount, offline draft and ledger history, locale and operator entry.',
+    'PASS: bilingual customer and admin UI, responsive navigation, wallet entry, offline drafts, provider logo upload and selection, and two accounts at the same bank.',
   );
 } finally {
   await browser?.close();

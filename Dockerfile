@@ -1,18 +1,24 @@
 FROM node:24.19.0-bookworm-slim AS dependencies
 WORKDIR /app
 COPY package*.json ./
+COPY apps/api/package.json ./apps/api/
+COPY apps/mobile/package.json ./apps/mobile/
+COPY apps/web/package.json ./apps/web/
+COPY packages/schemas/package.json ./packages/schemas/
+COPY packages/shared/package.json ./packages/shared/
+COPY packages/ui/package.json ./packages/ui/
+RUN npm ci --no-audit --no-fund
 COPY apps ./apps
 COPY packages ./packages
-RUN npm ci --no-audit --no-fund
 
 FROM dependencies AS web-build
 COPY vite.config.ts tsconfig.json ./
-COPY scripts/offline-shell.mjs ./scripts/offline-shell.mjs
+COPY scripts/offline-shell.mjs scripts/check-public-auth.mjs ./scripts/
 ARG VITE_SUPABASE_URL
-ARG PUBLIC_SUPABASE_ANON
-ARG VITE_API_BASE_URL
-ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL VITE_API_BASE_URL=$VITE_API_BASE_URL
-RUN VITE_SUPABASE_PUBLISHABLE_KEY="$PUBLIC_SUPABASE_ANON" npm run build:live
+ARG VITE_SUPABASE_PUBLISHABLE_KEY
+ARG VITE_SUPPORT_EMAIL
+ARG VITE_GOOGLE_SIGN_IN_ENABLED
+RUN node scripts/check-public-auth.mjs && npm run build:live
 
 FROM dependencies AS api
 USER node

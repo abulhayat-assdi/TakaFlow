@@ -1,7 +1,30 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  BadgePercent,
+  ClipboardList,
+  CreditCard,
+  Headphones,
+  Landmark,
+  LayoutDashboard,
+  Settings2,
+  ShieldCheck,
+  Tags,
+  Users,
+  WalletCards,
+} from 'lucide-react';
 import { request } from './client';
 import { Field, Notice } from '../demo/components';
-import { Form, Input, value, amount, intentName } from './Finance';
+import {
+  Form,
+  Input,
+  value,
+  amount,
+  intentName,
+  WalletProviderMark,
+  providerKinds,
+  providerTones,
+  matchesProvider,
+} from './Finance';
 import { localError, type Copy } from './copy';
 import {
   formatMoney,
@@ -81,6 +104,86 @@ const sections = [
   'audit',
   'platform',
 ] as const;
+const navigation = {
+  overview: [LayoutDashboard, 'mint'],
+  users: [Users, 'blue'],
+  providers: [Landmark, 'teal'],
+  categories: [Tags, 'violet'],
+  plans: [WalletCards, 'blue'],
+  codes: [BadgePercent, 'amber'],
+  subscriptions: [CreditCard, 'teal'],
+  support: [Headphones, 'amber'],
+  audit: [ClipboardList, 'violet'],
+  platform: [Settings2, 'mint'],
+} as const;
+
+const logoTypes = ['image/png', 'image/jpeg', 'image/webp'];
+const validLogo = (file: File) =>
+  file.size <= 70000 && logoTypes.includes(file.type);
+
+function ProviderLogoField({
+  c,
+  provider,
+}: {
+  c: Copy;
+  provider: Catalog | null;
+}) {
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState('');
+  const [removed, setRemoved] = useState(false);
+  useEffect(() => {
+    if (!file || !validLogo(file)) return;
+    const reader = new FileReader();
+    reader.onload = () => setPreview(String(reader.result));
+    reader.readAsDataURL(file);
+    return () => {
+      if (reader.readyState === FileReader.LOADING) reader.abort();
+    };
+  }, [file]);
+  return (
+    <div className="live-logo-field">
+      {preview ? (
+        <img className="provider-mark image" src={preview} alt="" />
+      ) : (
+        <WalletProviderMark
+          provider={removed ? undefined : (provider ?? undefined)}
+        />
+      )}
+      <div>
+        <Field label={c.t('logo')}>
+          <input
+            type="file"
+            name="logo"
+            accept={logoTypes.join(',')}
+            aria-describedby="provider-logo-hint"
+            onChange={(event) => {
+              const next = event.currentTarget.files?.[0] ?? null;
+              event.currentTarget.setCustomValidity(
+                next && !validLogo(next) ? c.l('logoHint') : '',
+              );
+              setPreview('');
+              setFile(next);
+              if (next) setRemoved(false);
+            }}
+          />
+        </Field>
+        <small id="provider-logo-hint">{c.l('logoHint')}</small>
+        {provider?.logo && !file?.size && (
+          <label className="check-row">
+            <input
+              type="checkbox"
+              name="removeLogo"
+              checked={removed}
+              onChange={(event) => setRemoved(event.target.checked)}
+            />
+            {c.t('removeLogo')}
+          </label>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function LiveAdmin({
   token,
   c,
@@ -121,6 +224,13 @@ export function LiveAdmin({
     events: { id: string; date: string; intent: string }[];
   } | null>(null);
   const [editing, setEditing] = useState<Catalog | null>(null);
+  const [catalogSaves, setCatalogSaves] = useState(0);
+  const editorHeading = useRef<HTMLHeadingElement>(null);
+  const [providerFilter, setProviderFilter] = useState('all');
+  const [providerQuery, setProviderQuery] = useState('');
+  useEffect(() => {
+    if (editing) editorHeading.current?.focus();
+  }, [editing]);
   const path = '/api/admin/v1/workspace';
   const refresh = async () => setData(await request<Data>(token, path));
   useEffect(() => {
@@ -167,11 +277,7 @@ export function LiveAdmin({
     if (f.has('removeLogo')) return { logo: null };
     const file = f.get('logo');
     if (!(file instanceof File) || !file.size) return {};
-    if (
-      file.size > 70000 ||
-      !['image/png', 'image/jpeg', 'image/webp'].includes(file.type)
-    )
-      throw new Error('INVALID_FIELDS');
+    if (!validLogo(file)) throw new Error('INVALID_FIELDS');
     const bytes = new Uint8Array(await file.arrayBuffer());
     return {
       logo:
@@ -182,26 +288,43 @@ export function LiveAdmin({
     };
   }
   const catalogRows =
-    current === 'providers' ? data.providers : data.categories;
+    current === 'providers'
+      ? data.providers.filter(
+          (provider) =>
+            (providerFilter === 'all' || provider.kind === providerFilter) &&
+            matchesProvider(provider, providerQuery),
+        )
+      : data.categories;
   return (
     <section className="live-admin">
-      <h1>{c.t('superAdmin')}</h1>
+      <div className="live-admin-heading">
+        <span className="live-admin-emblem">
+          <ShieldCheck size={23} aria-hidden="true" />
+        </span>
+        <h1>{c.t('superAdmin')}</h1>
+      </div>
       {Boolean(error) && <Notice kind="error">{localError(error, c)}</Notice>}
       <nav className="live-admin-nav" aria-label={c.t('navigation')}>
-        {sections.filter(allowed).map((s) => (
-          <button
-            key={s}
-            aria-pressed={current === s}
-            onClick={() => {
-              setTab(s);
-              setEditing(null);
-              setSelected(null);
-              setInspection(null);
-            }}
-          >
-            {c.t(s)}
-          </button>
-        ))}
+        {sections.filter(allowed).map((s) => {
+          const [Icon, tone] = navigation[s];
+          return (
+            <button
+              key={s}
+              data-tone={tone}
+              aria-pressed={current === s}
+              onClick={() => {
+                setTab(s);
+                setEditing(null);
+                setCatalogSaves(0);
+                setSelected(null);
+                setInspection(null);
+              }}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{c.t(s)}</span>
+            </button>
+          );
+        })}
       </nav>
       {current === 'overview' && (
         <>
@@ -336,6 +459,7 @@ export function LiveAdmin({
                     </Form>
                     <Form
                       c={c}
+                      tone={selected.suspended ? 'primary' : 'danger'}
                       button={c.t(
                         selected.suspended ? 'reactivate' : 'suspend',
                       )}
@@ -399,109 +523,158 @@ export function LiveAdmin({
         </>
       )}
       {(current === 'providers' || current === 'categories') && (
-        <>
-          <Form
-            key={editing?.id ?? current}
-            c={c}
-            submit={async (f) => {
-              await send({
-                type: current === 'providers' ? 'provider' : 'category',
-                ...(editing
-                  ? { id: editing.id, version: editing.version }
-                  : {}),
-                code: editing?.code ?? value(f, 'code'),
-                en: value(f, 'en'),
-                bn: value(f, 'bn'),
-                kind: editing?.kind ?? value(f, 'kind'),
-                active: f.has('active'),
-                ...(current === 'providers' ? await logoField(f) : {}),
-              });
-              setEditing(null);
-            }}
-          >
-            <Field label={c.l('code')}>
-              <input
-                required
-                name="code"
-                pattern="[a-z][a-z0-9_\-]{1,63}"
-                defaultValue={editing?.code}
-                disabled={!!editing}
-              />
-            </Field>
-            <Input
-              name="en"
-              label={c.t('englishName')}
-              value={editing?.name_en}
-            />
-            <Input
-              name="bn"
-              label={c.t('bengaliName')}
-              value={editing?.name_bn}
-            />
-            <Field label={c.t('kind')}>
-              <select
-                name="kind"
-                disabled={!!editing}
-                defaultValue={editing?.kind}
-              >
-                {(current === 'providers'
-                  ? (['cash', 'mobile', 'bank'] as const)
-                  : (['expense', 'income'] as const)
-                ).map((k) => (
-                  <option key={k} value={k}>
-                    {c.t(k)}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {current === 'providers' && (
-              <>
-                <Field label={c.t('logo')}>
+        <div className="live-catalog-layout">
+          <div>
+            {!!catalogSaves && !editing && (
+              <Notice kind="success">{c.l('done')}</Notice>
+            )}
+            <Form
+              key={`${editing?.id ?? current}-${catalogSaves}`}
+              c={c}
+              submit={async (f) => {
+                await send({
+                  type: current === 'providers' ? 'provider' : 'category',
+                  ...(editing
+                    ? { id: editing.id, version: editing.version }
+                    : {}),
+                  code: editing?.code ?? value(f, 'code'),
+                  en: value(f, 'en'),
+                  bn: value(f, 'bn'),
+                  kind: editing?.kind ?? value(f, 'kind'),
+                  active: f.has('active'),
+                  ...(current === 'providers' ? await logoField(f) : {}),
+                });
+                setEditing(null);
+                setCatalogSaves((saves) => saves + 1);
+              }}
+            >
+              <div className="live-section-heading">
+                <h2 ref={editorHeading} tabIndex={-1}>
+                  {current === 'providers'
+                    ? editing
+                      ? c.l('editProvider')
+                      : c.t('addProvider')
+                    : editing
+                      ? c.l('editCategory')
+                      : c.t('addCategory')}
+                </h2>
+                {editing && (
+                  <button type="button" onClick={() => setEditing(null)}>
+                    {c.t('cancel')}
+                  </button>
+                )}
+              </div>
+              {current === 'providers' && (
+                <p className="live-catalog-hint">
+                  {c.l('providerCatalogHint')}
+                </p>
+              )}
+              <div className="form-columns">
+                <Field label={c.l('code')}>
                   <input
-                    type="file"
-                    name="logo"
-                    accept="image/png,image/jpeg,image/webp"
+                    required
+                    name="code"
+                    pattern="[a-z][a-z0-9_\-]{1,63}"
+                    defaultValue={editing?.code}
+                    disabled={!!editing}
                   />
                 </Field>
-                {editing?.logo && (
-                  <label className="check-row">
-                    <input type="checkbox" name="removeLogo" />
-                    {c.t('removeLogo')}
-                  </label>
-                )}
-              </>
-            )}
-            <label className="check-row">
-              <input
-                type="checkbox"
-                name="active"
-                defaultChecked={editing?.active ?? true}
-              />
-              {c.t('active')}
-            </label>
-          </Form>
-          {editing && (
-            <button onClick={() => setEditing(null)}>{c.t('cancel')}</button>
-          )}
-          <div className="catalog-grid">
-            {catalogRows.map((x) => (
-              <article key={x.id} className="catalog-card">
-                {x.logo && (
-                  <img
-                    className="provider-mark image"
-                    src={'data:image/webp;base64,' + x.logo}
-                    alt=""
-                  />
-                )}
-                <h3>{locale === 'bn' ? x.name_bn : x.name_en}</h3>
-                <p>
-                  {x.code} · {c.t(x.active ? 'active' : 'archived')}
-                </p>
-                <button onClick={() => setEditing(x)}>{c.t('edit')}</button>
-              </article>
-            ))}
+                <Input
+                  name="en"
+                  label={c.t('englishName')}
+                  value={editing?.name_en}
+                />
+                <Input
+                  name="bn"
+                  label={c.t('bengaliName')}
+                  value={editing?.name_bn}
+                />
+                <Field label={c.t('kind')}>
+                  <select
+                    name="kind"
+                    disabled={!!editing}
+                    defaultValue={editing?.kind}
+                  >
+                    {(current === 'providers'
+                      ? providerKinds
+                      : (['expense', 'income'] as const)
+                    ).map((k) => (
+                      <option key={k} value={k}>
+                        {c.t(k)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              {current === 'providers' && (
+                <ProviderLogoField c={c} provider={editing} />
+              )}
+              <label className="check-row">
+                <input
+                  type="checkbox"
+                  name="active"
+                  defaultChecked={editing?.active ?? true}
+                />
+                {c.t('active')}
+              </label>
+            </Form>
           </div>
-        </>
+          <div>
+            {current === 'providers' && (
+              <section
+                className="panel live-catalog-filter"
+                aria-label={c.t('providers')}
+              >
+                <div
+                  className="live-choice-bar"
+                  role="group"
+                  aria-label={c.l('providerType')}
+                >
+                  {(['all', ...providerKinds] as const).map((kind) => (
+                    <button
+                      type="button"
+                      key={kind}
+                      data-tone={kind === 'all' ? 'blue' : providerTones[kind]}
+                      aria-pressed={providerFilter === kind}
+                      onClick={() => setProviderFilter(kind)}
+                    >
+                      {kind === 'all' ? c.l('allProviders') : c.t(kind)}
+                    </button>
+                  ))}
+                </div>
+                <Field label={c.l('providerSearch')}>
+                  <input
+                    type="search"
+                    value={providerQuery}
+                    onChange={(event) => setProviderQuery(event.target.value)}
+                  />
+                </Field>
+              </section>
+            )}
+            {current === 'providers' && !catalogRows.length && (
+              <p className="live-empty">{c.l('noProviders')}</p>
+            )}
+            <div className="catalog-grid">
+              {catalogRows.map((x) => (
+                <article key={x.id} className="catalog-card">
+                  <div className="wallet-card-identity">
+                    {current === 'providers' && (
+                      <WalletProviderMark provider={x} />
+                    )}
+                    <h3>{locale === 'bn' ? x.name_bn : x.name_en}</h3>
+                  </div>
+                  <p>
+                    {x.code} · {c.t(x.kind)} ·{' '}
+                    <span className="live-status" data-active={x.active}>
+                      {c.t(x.active ? 'active' : 'archived')}
+                    </span>
+                  </p>
+                  <button onClick={() => setEditing(x)}>{c.t('edit')}</button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
       {current === 'plans' && (
         <>
@@ -615,6 +788,7 @@ export function LiveAdmin({
               {x.active && (
                 <Form
                   c={c}
+                  tone="danger"
                   button={c.t('revoke')}
                   submit={(f) =>
                     send({

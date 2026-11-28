@@ -62,6 +62,11 @@ export function AuthGate({
       return;
     }
     let cancelled = false;
+    const url = new URL(location.href);
+    const hash = url.searchParams.get('token_hash');
+    let verifyingRecovery = Boolean(
+      hash && url.searchParams.get('type') === 'recovery',
+    );
     const { data } = auth.onAuthStateChange((event, current) => {
       if (cancelled) return;
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);
@@ -70,11 +75,9 @@ export function AuthGate({
         setMode('login');
       }
       setSession(current);
-      setReady(true);
+      if (!verifyingRecovery) setReady(true);
     });
-    const url = new URL(location.href);
-    const hash = url.searchParams.get('token_hash');
-    if (hash && url.searchParams.get('type') === 'recovery') {
+    if (hash && verifyingRecovery) {
       setReady(false);
       setRecovery(true);
       url.searchParams.delete('token_hash');
@@ -84,6 +87,7 @@ export function AuthGate({
         .verifyOtp({ token_hash: hash, type: 'recovery' })
         .then(({ error }) => {
           if (cancelled) return;
+          verifyingRecovery = false;
           if (error) {
             setRecovery(false);
             setMessage(c.l('authError'));
@@ -192,10 +196,8 @@ export function AuthGate({
         }
       }
       if (mode === 'reset') {
-        const resetUrl = new URL(redirectTo);
-        resetUrl.searchParams.set('flow', 'recovery');
         const { error } = await auth.resetPasswordForEmail(submittedEmail, {
-          redirectTo: resetUrl.toString(),
+          redirectTo,
         });
         if (error) throw error;
         setMessage(c.l('checkEmail'));
@@ -441,22 +443,25 @@ export function AuthGate({
           {resetting ? c.l('save') : title}
         </button>
       </form>
-      {!resetting && !admin && mode !== 'reset' && (
-        <>
-          <div className="auth-divider">
-            <span>{c.l('authOr')}</span>
-          </div>
-          <button
-            className="auth-google"
-            type="button"
-            disabled={busy}
-            onClick={() => void googleSignIn()}
-          >
-            <img src={googleLogo} width={20} height={20} alt="" />
-            {c.b('google')}
-          </button>
-        </>
-      )}
+      {!resetting &&
+        !admin &&
+        mode !== 'reset' &&
+        import.meta.env.VITE_GOOGLE_SIGN_IN_ENABLED !== 'false' && (
+          <>
+            <div className="auth-divider">
+              <span>{c.l('authOr')}</span>
+            </div>
+            <button
+              className="auth-google"
+              type="button"
+              disabled={busy}
+              onClick={() => void googleSignIn()}
+            >
+              <img src={googleLogo} width={20} height={20} alt="" />
+              {c.b('google')}
+            </button>
+          </>
+        )}
       {!resetting && (
         <div className="auth-footer">
           {mode === 'login' && !admin && (
@@ -483,6 +488,11 @@ export function AuthGate({
               {c.l('backToSignIn')}
             </button>
           )}
+        </div>
+      )}
+      {!admin && (
+        <div className="auth-footer">
+          <a href="/privacy">{c.b('privacy')}</a>
         </div>
       )}
     </AuthCard>

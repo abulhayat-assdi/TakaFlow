@@ -72,13 +72,14 @@ async function readMessage(emailPart, excludeId) {
 }
 async function verifyRecoveryLink(page) {
   const result = await readMessage('Reset');
-  const verification =
-    (result.HTML ?? '')
-      .match(/href="([^"]*\/auth\/v1\/verify[^"]+)"/)?.[1]
-      ?.replaceAll('&amp;', '&') ??
-    (result.Text ?? '').match(/https?:\/\/[^\s]+\/auth\/v1\/verify[^\s]+/)?.[0];
+  const verification = (result.HTML ?? '')
+    .match(/href="([^"]*token_hash=[^"]+)"/)?.[1]
+    ?.replaceAll('&amp;', '&');
   assert(verification, 'Missing verification URL');
-  await page.goto(verification);
+  const link = new URL(verification);
+  assert.equal(link.origin, origin);
+  assert.equal(link.searchParams.get('type'), 'recovery');
+  await page.goto(link.href);
 }
 let browser;
 let id;
@@ -150,7 +151,7 @@ try {
     .getByLabel('Six-digit code')
     .fill(resentCode.replace(/\d/g, (digit) => '০১২৩৪৫৬৭৮৯'[Number(digit)]));
   await page.getByRole('button', { name: 'Verify code', exact: true }).click();
-  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
+  await page.getByRole('heading', { name: /Local verification/ }).waitFor();
   assert.equal(
     sql(
       "select email_verified from public.profiles where user_id='" + id + "';",
@@ -172,14 +173,14 @@ try {
     .and(page.locator('input'))
     .fill(password + '-updated');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
-  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
+  await page.getByRole('heading', { name: /Local verification/ }).waitFor();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page.getByLabel('Email', { exact: true }).fill(email);
   await page
     .getByLabel('Password', { exact: true })
     .fill(password + '-updated');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor();
+  await page.getByRole('heading', { name: /Local verification/ }).waitFor();
   await page.getByRole('button', { name: 'Add a wallet', exact: true }).click();
   await page.getByLabel('Your wallet name').fill('Local test wallet');
   await page.getByLabel('Opening balance (BDT)').fill('১০০০');

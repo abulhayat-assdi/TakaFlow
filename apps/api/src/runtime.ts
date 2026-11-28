@@ -354,10 +354,23 @@ export function createRuntime(
   );
   app.get('/health/ready', async (c) => {
     await transaction(
-      'billing',
+      'operator',
       { id: '', email: '', name: '', aal2: false },
       async (db) => {
-        await db.query('select 1');
+        await db.query('select id from control.billing_orders limit 0');
+        await db.query(
+          'select user_id from control.operator_memberships limit 0',
+        );
+        const {
+          rows: [check],
+        } = await db.query(`
+          select pg_has_role(session_user, 'takaflow_customer', 'MEMBER')
+             and pg_has_role(session_user, 'takaflow_billing', 'MEMBER')
+             and has_table_privilege('takaflow_customer', 'public.wallet_details', 'SELECT')
+             and has_function_privilege('takaflow_billing',
+                 'public.takaflow_bill_confirm(text,bigint,text)', 'EXECUTE') ready
+        `);
+        if (!check?.ready) throw new ApiError('SERVICE_UNAVAILABLE', 503);
       },
     );
     return c.json({ status: 'ok' });
@@ -387,6 +400,49 @@ export function configuredRuntime() {
     throw new Error(
       'Configure SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and DATABASE_URL',
     );
+  if (process.env.NODE_ENV === 'production') {
+    const site = process.env.PUBLIC_APP_URL;
+    const siteUrl = URL.parse(site ?? '');
+    const authUrl = URL.parse(url);
+    if (
+      !siteUrl ||
+      siteUrl.protocol !== 'https:' ||
+      site !== siteUrl.origin ||
+      !authUrl ||
+      authUrl.protocol !== 'https:' ||
+      url !== authUrl.origin
+    )
+      throw new Error(
+        'Set PUBLIC_APP_URL and SUPABASE_URL to HTTPS origins without trailing slashes.',
+      );
+    if ((process.env.PROMO_SECRET?.length ?? 0) < 32)
+      throw new Error('Set a stable PROMO_SECRET of at least 32 characters.');
+    const billing = [
+      process.env.SSLCOMMERZ_MODE,
+      process.env.SSLCOMMERZ_STORE_ID,
+      process.env.SSLCOMMERZ_STORE_PASSWORD,
+    ];
+    if (
+      billing.some(Boolean) &&
+      (!billing.every(Boolean) ||
+        !['sandbox', 'live'].includes(billing[0] ?? ''))
+    )
+      throw new Error(
+        'Configure all SSLCOMMERZ settings with sandbox or live mode, or leave them blank.',
+      );
+    const ai = [
+      process.env.AI_COMPLETIONS_URL,
+      process.env.AI_MODEL,
+      process.env.AI_PROVIDER_API_KEY,
+    ];
+    if (
+      ai.some(Boolean) &&
+      (!ai.every(Boolean) || URL.parse(ai[0] ?? '')?.protocol !== 'https:')
+    )
+      throw new Error(
+        'Configure the HTTPS AI endpoint, model and key together, or leave them blank.',
+      );
+  }
   const auth = () =>
     createClient(url, publicKey, {
       auth: {

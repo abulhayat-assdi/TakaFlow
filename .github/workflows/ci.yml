@@ -1,4 +1,4 @@
-name: Foundation checks
+name: TakaFlow release checks
 on: [push, pull_request]
 permissions:
   contents: read
@@ -15,6 +15,7 @@ jobs:
       - run: npm run check
       - run: npm run test:db
       - run: npm run test:runtime
+      - run: npm run test:release
       - run: npx playwright install --with-deps chromium
       - name: Browser foundation checks
         run: CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')" npm run test:ui
@@ -22,6 +23,23 @@ jobs:
         run: CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')" npm run test:saas-ui
       - name: Live browser interactions
         run: CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')" npm run test:live-ui
+      - name: Local email confirmation, recovery and operator TOTP
+        env:
+          TAKAFLOW_LOCAL_ADMIN_PASSWORD_ONLY: '0'
+        run: |
+          export CHROME_PATH="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          setsid npm run dev:local > "$RUNNER_TEMP/takaflow-local.log" 2>&1 &
+          local_pid=$!
+          trap 'kill -- "-$local_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..60}; do
+            if curl -fs http://127.0.0.1:5174/health/ready >/dev/null; then
+              npm run test:local-auth
+              exit
+            fi
+            sleep 2
+          done
+          tail -30 "$RUNNER_TEMP/takaflow-local.log" >&2
+          exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

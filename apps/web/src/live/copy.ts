@@ -3,6 +3,33 @@ import bn from '../../../../packages/shared/src/i18n/bn.json';
 import { translator, type TextKey } from '../demo/locale';
 import type { Locale } from '../../../../packages/shared/src/money';
 const pairs = {
+  home: ['Home', 'হোম'],
+  backToHome: ['Back to home', 'হোমে ফিরুন'],
+  mobileReports: ['Reports', 'রিপোর্ট'],
+  morning: ['Good morning,', 'শুভ সকাল,'],
+  afternoon: ['Good afternoon,', 'শুভ দুপুর,'],
+  evening: ['Good evening,', 'শুভ সন্ধ্যা,'],
+  totalBalance: ['Total balance', 'মোট ব্যালেন্স'],
+  totalIncome: ['Total income', 'মোট আয়'],
+  totalExpense: ['Total expenses', 'মোট খরচ'],
+  monthlySpending: ['This month’s spending', 'এই মাসের খরচের চিত্র'],
+  noMonthlySpending: [
+    'No expenses recorded this month.',
+    'এই মাসে কোনো খরচ যোগ করা হয়নি।',
+  ],
+  otherSpending: ['Other', 'অন্যান্য'],
+  showBalance: ['Show balance', 'ব্যালেন্স দেখান'],
+  hideBalance: ['Hide balance', 'ব্যালেন্স লুকান'],
+  balanceHidden: ['Balance hidden', 'ব্যালেন্স লুকানো আছে'],
+  viewAll: ['View all', 'সব দেখুন'],
+  voiceMode: ['Voice entry', 'ভয়েস দিয়ে এন্ট্রি'],
+  textMode: ['Type entry', 'লিখে এন্ট্রি'],
+  speakTransaction: ['Say your transaction', 'আপনার লেনদেন বলুন'],
+  speechExample: [
+    'For example: I spent 150 taka on lunch and 60 on transport.',
+    'যেমন: দুপুরের খাবারে ১৫০ টাকা আর যাতায়াতে ৬০ টাকা খরচ করেছি।',
+  ],
+  listening: ['Listening…', 'শুনছি…'],
   assistantConsent: [
     'Send this text to the AI provider for suggestions',
     'পরামর্শের জন্য এই লেখা এআই প্রোভাইডারকে পাঠান',
@@ -20,6 +47,32 @@ const pairs = {
   billingAddress: ['Billing address', 'বিলিং ঠিকানা'],
   billingCity: ['City', 'শহর'],
   phone: ['Mobile number', 'মোবাইল নম্বর'],
+  providerSearch: ['Search providers', 'প্রোভাইডার খুঁজুন'],
+  noProviders: ['No providers found.', 'কোনো প্রোভাইডার পাওয়া যায়নি।'],
+  providerType: ['Provider type', 'প্রোভাইডারের ধরন'],
+  allProviders: ['All providers', 'সব প্রোভাইডার'],
+  cardLastFour: [
+    'Card’s last 4 digits (optional)',
+    'কার্ডের শেষ ৪ সংখ্যা (ঐচ্ছিক)',
+  ],
+  walletMobile: ['Mobile number (optional)', 'মোবাইল নম্বর (ঐচ্ছিক)'],
+  bkashNumber: ['bKash number', 'বিকাশ নম্বর'],
+  nagadNumber: ['Nagad number (optional)', 'নগদ নম্বর (ঐচ্ছিক)'],
+  bkashNumberRequired: [
+    'Enter the bKash number for this wallet.',
+    'এই ওয়ালেটের বিকাশ নম্বর দিন।',
+  ],
+  editWallet: ['Edit wallet details', 'ওয়ালেটের তথ্য সম্পাদনা করুন'],
+  editProvider: ['Edit provider', 'প্রোভাইডার সম্পাদনা করুন'],
+  editCategory: ['Edit category', 'ক্যাটাগরি সম্পাদনা করুন'],
+  logoHint: [
+    'PNG, JPG or WebP, up to 70 KB.',
+    'PNG, JPG বা WebP, সর্বোচ্চ ৭০ কেবি।',
+  ],
+  providerCatalogHint: [
+    'Add each bank or mobile wallet as its own provider with a name and logo.',
+    'প্রতিটি ব্যাংক বা মোবাইল ওয়ালেট আলাদা নামে ও লোগোসহ যোগ করুন।',
+  ],
   paymentHistory: ['Payment history', 'পেমেন্টের ইতিহাস'],
   pendingPayment: ['Pending confirmation', 'নিশ্চিতকরণের অপেক্ষায়'],
   refunded: ['Refunded', 'ফেরত দেওয়া হয়েছে'],
@@ -199,6 +252,8 @@ export type Copy = ReturnType<typeof liveCopy>;
 export function localError(error: unknown, c: Copy) {
   const code = error instanceof Error ? error.message : '';
   switch (code) {
+    case 'BKASH_NUMBER_REQUIRED':
+      return c.l('bkashNumberRequired');
     case 'STEP_UP_REQUIRED':
       return c.l('stepUp');
     case 'INVALID_FIELDS':
