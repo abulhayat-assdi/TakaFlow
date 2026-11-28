@@ -1,0 +1,5 @@
+
+> takaflow@0.0.1 test:ui
+> node scripts/test-ui.mjs
+
+PASS: 33 screens, two locales, five widths; 198 screenshots; six axe audits.

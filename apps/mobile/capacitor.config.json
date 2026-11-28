@@ -1,0 +1,5 @@
+{
+  "appId": "com.takaflow.app",
+  "appName": "TakaFlow",
+  "webDir": "../web/dist"
+}

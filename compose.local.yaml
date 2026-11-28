@@ -1,0 +1,70 @@
+services:
+  db:
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_PASSWORD: ${LOCAL_DB_PASSWORD}
+    ports:
+      - '127.0.0.1:55422:5432'
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres']
+      interval: 2s
+      timeout: 2s
+      retries: 20
+  auth-templates:
+    image: caddy:2.11.7-alpine
+    command:
+      ['caddy', 'file-server', '--listen', ':8080', '--root', '/templates']
+    volumes:
+      - ./supabase/templates:/templates:ro
+  auth:
+    image: supabase/gotrue:v2.199.0
+    depends_on:
+      db:
+        condition: service_healthy
+      auth-templates:
+        condition: service_started
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://127.0.0.1:5174
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgresql://postgres:${LOCAL_DB_PASSWORD}@db:5432/postgres?search_path=auth
+      GOTRUE_DB_NAMESPACE: auth
+      GOTRUE_SITE_URL: http://127.0.0.1:5174
+      GOTRUE_URI_ALLOW_LIST: http://127.0.0.1:5174/**,http://localhost:5174/**
+      GOTRUE_JWT_SECRET: ${LOCAL_JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_DISABLE_SIGNUP: 'false'
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_MAILER_AUTOCONFIRM: 'false'
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://auth-templates:8080/confirmation.html
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Your TakaFlow verification code
+      GOTRUE_MAILER_OTP_LENGTH: 6
+      GOTRUE_MAILER_OTP_EXP: 600
+      GOTRUE_SMTP_MAX_FREQUENCY: 60s
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_SMTP_HOST: mail
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_ADMIN_EMAIL: takaflow@local.test
+      GOTRUE_SMTP_SENDER_NAME: TakaFlow Local
+      GOTRUE_MFA_TOTP_ENROLL_ENABLED: 'true'
+      GOTRUE_MFA_TOTP_VERIFY_ENABLED: 'true'
+    ports:
+      - '127.0.0.1:55421:9999'
+  mail:
+    image: axllent/mailpit:v1.27.8
+    ports:
+      - '127.0.0.1:55424:8025'
+volumes:
+  database:
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${TAKAFLOW_LOCAL_SUBNET:-10.236.101.0/24}

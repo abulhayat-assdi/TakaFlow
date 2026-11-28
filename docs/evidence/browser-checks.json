@@ -1,0 +1,50 @@
+{
+  "checks": [
+    "default English",
+    "locale toggle and reload persistence",
+    "input preserved across toggle",
+    "keyboard skip link",
+    "all preview screens: no overflow at 320/390/768/1024/1440",
+    "screenshots at 390/768/1440 in both locales",
+    "overview axe WCAG A/AA",
+    "no browser errors"
+  ],
+  "results": [
+    {
+      "locale": "en",
+      "width": 390,
+      "screens": 33,
+      "violations": []
+    },
+    {
+      "locale": "en",
+      "width": 768,
+      "screens": 33,
+      "violations": []
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "screens": 33,
+      "violations": []
+    },
+    {
+      "locale": "bn",
+      "width": 390,
+      "screens": 33,
+      "violations": []
+    },
+    {
+      "locale": "bn",
+      "width": 768,
+      "screens": 33,
+      "violations": []
+    },
+    {
+      "locale": "bn",
+      "width": 1440,
+      "screens": 33,
+      "violations": []
+    }
+  ]
+}

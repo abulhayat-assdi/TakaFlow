@@ -1,0 +1,224 @@
+import en from '../../../../packages/shared/src/i18n/en.json';
+import bn from '../../../../packages/shared/src/i18n/bn.json';
+import { translator, type TextKey } from '../demo/locale';
+import type { Locale } from '../../../../packages/shared/src/money';
+const pairs = {
+  assistantConsent: [
+    'Send this text to the AI provider for suggestions',
+    'পরামর্শের জন্য এই লেখা এআই প্রোভাইডারকে পাঠান',
+  ],
+  insightsConsent: [
+    'Ask AI to summarize this month’s income and expense totals',
+    'এই মাসের মোট আয় ও খরচের সারাংশ এআইকে জিজ্ঞাসা করুন',
+  ],
+  generated: ['AI-generated summary', 'এআই দিয়ে তৈরি সারাংশ'],
+  checkout: ['Continue to secure checkout', 'নিরাপদ পেমেন্টে এগিয়ে যান'],
+  publish: [
+    'Publish this plan for checkout',
+    'পেমেন্টের জন্য এই প্ল্যান প্রকাশ করুন',
+  ],
+  billingAddress: ['Billing address', 'বিলিং ঠিকানা'],
+  billingCity: ['City', 'শহর'],
+  phone: ['Mobile number', 'মোবাইল নম্বর'],
+  paymentHistory: ['Payment history', 'পেমেন্টের ইতিহাস'],
+  pendingPayment: ['Pending confirmation', 'নিশ্চিতকরণের অপেক্ষায়'],
+  refunded: ['Refunded', 'ফেরত দেওয়া হয়েছে'],
+  renewal: [
+    '30 days of Pro access. Renew manually when needed.',
+    '৩০ দিনের প্রো সুবিধা। প্রয়োজন হলে নিজে নবায়ন করুন।',
+  ],
+  requestDeletion: ['Request account deletion', 'অ্যাকাউন্ট মোছার অনুরোধ করুন'],
+  deletionPending: [
+    'Account deletion request received',
+    'অ্যাকাউন্ট মোছার অনুরোধ জমা হয়েছে',
+  ],
+  deletionConfirm: [
+    'I confirm I want to request account deletion',
+    'আমি অ্যাকাউন্ট মোছার অনুরোধ করতে চাই',
+  ],
+  loadMore: ['Load older entries', 'পুরোনো লেনদেন দেখুন'],
+  applyFilters: ['Apply filters', 'ফিল্টার প্রয়োগ করুন'],
+  stepUp: [
+    'Verify your authenticator again before making this change.',
+    'এই পরিবর্তনের আগে আবার অথেন্টিকেটর যাচাই করুন।',
+  ],
+  spendingByCategory: ['Expenses by category', 'ক্যাটাগরি অনুযায়ী খরচ'],
+  setup: [
+    'Connect Supabase to start TakaFlow',
+    'TakaFlow চালু করতে Supabase যুক্ত করুন',
+  ],
+  signOut: ['Sign out', 'লগ আউট'],
+  login: ['Sign in', 'লগ ইন'],
+  password: ['Password', 'পাসওয়ার্ড'],
+  verifyEmail: ['Verify your email', 'ইমেইল যাচাই করুন'],
+  verifyEmailHint: [
+    'Enter the six-digit code sent to this address.',
+    'এই ঠিকানায় পাঠানো ছয় সংখ্যার কোডটি দিন।',
+  ],
+  invalidEmailCode: [
+    'This code is invalid or expired. Check it or request a new code.',
+    'কোডটি ভুল বা মেয়াদ শেষ। কোডটি যাচাই করুন অথবা নতুন কোড নিন।',
+  ],
+  emailCodeResent: [
+    'If this address is awaiting verification, a new code has been sent.',
+    'এই ঠিকানার যাচাই বাকি থাকলে নতুন কোড পাঠানো হয়েছে।',
+  ],
+  emailCodeRate: [
+    'Too many requests. Wait a moment and try again.',
+    'অনেকবার চেষ্টা করা হয়েছে। একটু অপেক্ষা করে আবার চেষ্টা করুন।',
+  ],
+  resendEmailCode: ['Resend code', 'আবার কোড পাঠান'],
+  seconds: ['seconds', 'সেকেন্ড'],
+  resendIn: ['Resend available in', 'নতুন কোড নিতে অপেক্ষা করুন'],
+  authLoginHint: [
+    'Enter your email and password to open your workspace.',
+    'আপনার ওয়ার্কস্পেস খুলতে ইমেইল ও পাসওয়ার্ড দিন।',
+  ],
+  authSignupHint: [
+    'Create an account to start tracking your finances.',
+    'নিজের হিসাব রাখা শুরু করতে অ্যাকাউন্ট তৈরি করুন।',
+  ],
+  authRecoveryHint: [
+    'We’ll email you a link to reset your password.',
+    'পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হবে।',
+  ],
+  authPasswordHint: [
+    'Choose a new password with at least 8 characters.',
+    'কমপক্ষে ৮ অক্ষরের নতুন পাসওয়ার্ড বেছে নিন।',
+  ],
+  authMfaHint: [
+    'Enter the code from your authenticator app.',
+    'অথেন্টিকেটর অ্যাপ থেকে কোডটি দিন।',
+  ],
+  authMfaSetupHint: [
+    'Set up your authenticator app to verify operator access.',
+    'অ্যাডমিন অ্যাক্সেস যাচাই করতে অথেন্টিকেটর অ্যাপ সেট আপ করুন।',
+  ],
+  forgotPassword: ['Forgot password?', 'পাসওয়ার্ড ভুলে গেছেন?'],
+  noAccount: ['New to TakaFlow?', 'TakaFlow-তে নতুন?'],
+  haveAccount: ['Already have an account?', 'আগেই অ্যাকাউন্ট আছে?'],
+  backToSignIn: ['Back to sign in', 'লগইনে ফিরুন'],
+  authOr: ['or', 'অথবা'],
+  newPassword: ['New password', 'নতুন পাসওয়ার্ড'],
+  recovery: ['Send recovery email', 'রিকভারি ইমেইল পাঠান'],
+  checkEmail: ['Check your email to continue.', 'এগিয়ে যেতে ইমেইল দেখুন।'],
+  authError: [
+    'Could not complete authentication. Check your details and try again.',
+    'পরিচয় যাচাই সম্পন্ন হয়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।',
+  ],
+  save: ['Save', 'সংরক্ষণ করুন'],
+  done: ['Saved.', 'সংরক্ষিত হয়েছে।'],
+  retry: ['Retry', 'আবার চেষ্টা করুন'],
+  mfa: ['Authenticator verification', 'অথেন্টিকেটর যাচাই'],
+  enroll: ['Set up authenticator', 'অথেন্টিকেটর সেট করুন'],
+  verify: ['Verify code', 'কোড যাচাই করুন'],
+  otp: ['Six-digit code', 'ছয় সংখ্যার কোড'],
+  history: ['Recent activity', 'সাম্প্রতিক কার্যক্রম'],
+  reverse: ['Reverse entry', 'লেনদেন রিভার্স করুন'],
+  correct: ['Correct entry', 'লেনদেন সংশোধন করুন'],
+  adjustment: ['Balance adjustment', 'স্থিতি সমন্বয়'],
+  lend: ['Lend', 'ধার দিন'],
+  borrow: ['Borrow', 'ধার নিন'],
+  collect: ['Collect repayment', 'ধার ফেরত নিন'],
+  repay: ['Repay debt', 'ঋণ পরিশোধ করুন'],
+  counterparty: ['Person or organization', 'ব্যক্তি বা প্রতিষ্ঠান'],
+  recurring: ['Recurring', 'পুনরাবৃত্তি'],
+  weekly: ['Weekly', 'সাপ্তাহিক'],
+  monthly: ['Monthly', 'মাসিক'],
+  cadence: ['Schedule', 'সময়সূচি'],
+  due: ['Due for review', 'যাচাইয়ের অপেক্ষায়'],
+  allocate: ['Set aside funds', 'সঞ্চয় বরাদ্দ করুন'],
+  reportRange: ['Show totals', 'মোট দেখুন'],
+  from: ['From', 'শুরু'],
+  to: ['To', 'শেষ'],
+  download: ['Download ledger CSV', 'লেনদেনের CSV ডাউনলোড'],
+  offlineSave: ['Keep draft on this device', 'এই ডিভাইসে খসড়া রাখুন'],
+  offlineRestore: ['Restore local draft', 'স্থানীয় খসড়া খুলুন'],
+  offlineSaved: [
+    'Draft saved on this device. Review and submit it when online.',
+    'খসড়া এই ডিভাইসে রাখা হয়েছে। অনলাইনে যাচাই করে জমা দিন।',
+  ],
+  reviewNeeded: [
+    'Review each row and select a wallet and category before posting.',
+    'সংরক্ষণের আগে প্রতিটি সারি যাচাই করে ওয়ালেট ও ক্যাটাগরি বেছে নিন।',
+  ],
+  post: ['Post reviewed entries', 'যাচাইকৃত লেনদেন সংরক্ষণ'],
+  parse: ['Prepare draft', 'খসড়া তৈরি করুন'],
+  speechUnavailable: [
+    'Speech recognition is unavailable. You can type the transaction.',
+    'ভয়েস ইনপুট চালু নেই। লেনদেন লিখে দিন।',
+  ],
+  speechError: [
+    'Speech recognition failed. Try again or type the transaction.',
+    'কণ্ঠস্বর বোঝা যায়নি। আবার চেষ্টা করুন বা লিখুন।',
+  ],
+  insight: ['Income and expenses from your ledger', 'আপনার লেজারের আয় ও খরচ'],
+  noRecords: ['No records yet', 'এখনো কোনো তথ্য নেই'],
+  access: ['Access until', 'সুবিধার মেয়াদ'],
+  name: ['Name', 'নাম'],
+  reason: ['Reason', 'কারণ'],
+  message: ['Message', 'বার্তা'],
+  code: ['Code', 'কোড'],
+  account: ['Account', 'অ্যাকাউন্ট'],
+  settings: ['Settings', 'সেটিংস'],
+  unavailable: [
+    'The request could not be completed. Try again.',
+    'কাজটি সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।',
+  ],
+  invalid: ['Check the entered values.', 'দেওয়া তথ্য যাচাই করুন।'],
+  permission: [
+    'This account does not have access.',
+    'এই অ্যাকাউন্টের অনুমতি নেই।',
+  ],
+  conflict: [
+    'Record changed. Refresh before trying again.',
+    'তথ্য বদলেছে। আবার চেষ্টার আগে রিফ্রেশ করুন।',
+  ],
+  unknownCode: ['This code is unavailable.', 'এই কোড ব্যবহার করা যাচ্ছে না।'],
+  opening_balance: ['Opening balance', 'প্রারম্ভিক স্থিতি'],
+  reversal: ['Reversal', 'রিভার্সাল'],
+  receivable: ['Receivable', 'পাওনা'],
+  payable: ['Payable', 'দেনা'],
+  notifications: ['Reminders', 'অনুস্মারক'],
+  budgetAlert: ['Budget limit reached', 'বাজেটের সীমা পৌঁছেছে'],
+  refresh: ['Refresh', 'রিফ্রেশ'],
+  savedEntries: ['Entries posted.', 'লেনদেন সংরক্ষিত হয়েছে।'],
+  useCode: ['Redeem a code', 'কোড ব্যবহার করুন'],
+  kinds: ['Transaction type', 'লেনদেনের ধরন'],
+  platform: ['Platform', 'প্ল্যাটফর্ম'],
+  subscriptions: ['Subscriptions', 'সাবস্ক্রিপশন'],
+} as const;
+export function liveCopy(locale: Locale) {
+  return {
+    l: (key: keyof typeof pairs) => pairs[key][locale === 'bn' ? 1 : 0],
+    t: translator(locale),
+    b: (key: keyof typeof en) => (locale === 'bn' ? bn : en)[key],
+  };
+}
+export type Copy = ReturnType<typeof liveCopy>;
+export function localError(error: unknown, c: Copy) {
+  const code = error instanceof Error ? error.message : '';
+  switch (code) {
+    case 'STEP_UP_REQUIRED':
+      return c.l('stepUp');
+    case 'INVALID_FIELDS':
+    case 'INVALID_AMOUNT':
+    case 'AMOUNT_OUT_OF_RANGE':
+    case 'INVALID_DATE':
+      return c.l('invalid');
+    case 'PERMISSION_DENIED':
+    case 'MFA_REQUIRED':
+    case 'ACCOUNT_UNAVAILABLE':
+      return c.l('permission');
+    case 'REVISION_CONFLICT':
+    case 'IDEMPOTENCY_CONFLICT':
+      return c.l('conflict');
+    case 'CODE_UNAVAILABLE':
+      return c.l('unknownCode');
+  }
+  if (
+    ['REASON_REQUIRED', 'DUPLICATE_NAME', 'PROVIDER_UNAVAILABLE'].includes(code)
+  )
+    return c.t(('error.' + code) as TextKey);
+  return c.l('unavailable');
+}

@@ -1,0 +1,59 @@
+import { Pool, type PoolClient } from 'pg';
+import { ApiError } from './ledger';
+export const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 10,
+  connectionTimeoutMillis: 5000,
+});
+export type Identity = {
+  id: string;
+  email: string;
+  name: string;
+  aal2: boolean;
+  mfaAt?: number;
+};
+export async function transaction<T>(
+  role: 'customer' | 'operator' | 'billing',
+  identity: Identity,
+  fn: (db: PoolClient) => Promise<T>,
+) {
+  const db = await pool.connect();
+  try {
+    await db.query('begin');
+    await db.query('set local role takaflow_' + role);
+    await db.query(
+      "select set_config('request.jwt.claim.sub',$1,true), set_config('request.jwt.claims',$2,true), set_config('statement_timeout','10000',true)",
+      [identity.id, JSON.stringify({ sub: identity.id })],
+    );
+    if (role === 'customer') {
+      await db.query('select pg_advisory_xact_lock(hashtextextended($1,0))', [
+        identity.id,
+      ]);
+      await db.query(
+        'insert into public.profiles(user_id,display_name,contact_email) values($1,$2,$3) on conflict(user_id) do nothing',
+        [identity.id, identity.name, identity.email],
+      );
+      if (
+        (
+          await db.query(
+            'select suspended from public.profiles where user_id=$1',
+            [identity.id],
+          )
+        ).rows[0]?.suspended
+      )
+        throw new ApiError('ACCOUNT_UNAVAILABLE', 403);
+      await db.query(
+        'update public.profiles set contact_email=$2 where user_id=$1 and contact_email is distinct from $2',
+        [identity.id, identity.email],
+      );
+    }
+    const result = await fn(db);
+    await db.query('commit');
+    return result;
+  } catch (error) {
+    await db.query('rollback');
+    throw error;
+  } finally {
+    db.release();
+  }
+}

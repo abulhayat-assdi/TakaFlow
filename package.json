@@ -1,0 +1,68 @@
+{
+  "name": "takaflow",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 apps/web",
+    "build": "vite build apps/web",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "test:db": "bash scripts/test-db.sh",
+    "test:ui": "node scripts/test-ui.mjs",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,css,json,html}\" \"packages/**/*.{ts,css,json}\" \"scripts/*.mjs\" \"tests/*.ts\" \"*.{json,ts}\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,css,json,html}\" \"packages/**/*.{ts,css,json}\" \"scripts/*.mjs\" \"tests/*.ts\" \"*.{json,ts}\"",
+    "test:saas-ui": "node scripts/test-saas-ui.mjs",
+    "api": "node --env-file-if-exists=.env --import tsx apps/api/src/server.ts",
+    "build:live": "VITE_APP_MODE=live vite build apps/web && node scripts/offline-shell.mjs",
+    "android:sync": "npm run build:live && cd apps/mobile && cap sync android",
+    "test:runtime": "bash scripts/test-runtime.sh",
+    "test:live-ui": "node scripts/test-live-ui.mjs",
+    "dev:local": "bash scripts/local-app.sh",
+    "local:owner": "bash scripts/local-owner.sh",
+    "test:local-auth": "node scripts/test-local-auth.mjs",
+    "privacy:erase": "node --env-file-if-exists=.env --import tsx scripts/erase-account.ts"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.6.3",
+    "@fontsource/inter": "^5.2.0",
+    "@fontsource/noto-sans-bengali": "^5.2.0",
+    "@hono/node-server": "^2.1.11",
+    "@supabase/supabase-js": "^2.119.2",
+    "hono": "^4.11.0",
+    "lucide-react": "^0.468.0",
+    "pg": "^8.23.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "sharp": "^0.35.5",
+    "zod": "^4.3.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@capacitor/cli": "^8.6.3",
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "playwright": "^1.58.0",
+    "prettier": "3.10.1",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0",
+    "vite": "^7.3.0",
+    "vitest": "^4.0.0"
+  }
+}

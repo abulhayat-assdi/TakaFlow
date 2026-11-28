@@ -1,0 +1,210 @@
+{
+  "captures": 85,
+  "audits": [
+    {
+      "screen": "overview",
+      "locale": "en",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "screen": "overview",
+      "locale": "en",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "screen": "overview",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "users",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "subscriptions",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "plans",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "codes",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "providers",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "categories",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "support",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "audit",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "platform",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "customer-manual",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "customer-newWallet",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "customer-categories",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "customer-myPlan",
+      "locale": "en",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "overview",
+      "locale": "bn",
+      "width": 390,
+      "violations": []
+    },
+    {
+      "screen": "overview",
+      "locale": "bn",
+      "width": 768,
+      "violations": []
+    },
+    {
+      "screen": "overview",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "users",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "subscriptions",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "plans",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "codes",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "providers",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "categories",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "support",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "audit",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "platform",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "customer-manual",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "customer-newWallet",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "customer-categories",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    },
+    {
+      "screen": "customer-myPlan",
+      "locale": "bn",
+      "width": 1440,
+      "violations": []
+    }
+  ],
+  "flows": [
+    "provider publication → user picker → wallet creation",
+    "global category → user expense picker",
+    "private category isolation + exact Bengali decimal draft",
+    "income categories and income source creation",
+    "promotion creation → Pro redemption → duplicate rejection",
+    "reason-required inspection + reset request preview + audit",
+    "dialog Escape + focus restore",
+    "reload persistence",
+    "commercial limits remain observe",
+    "five viewport widths in both locales",
+    "mobile navigation"
+  ]
+}
