@@ -32,8 +32,8 @@
     "PUBLIC_APP_URL": "https://takaflow.info-amarghor.workers.dev",
     "PUBLIC_API_URL": "https://takaflow.info-amarghor.workers.dev",
     "ALLOWED_ORIGINS": "https://takaflow.info-amarghor.workers.dev",
-    "SUPABASE_URL": "https://hoiikaeybpdyinmcfgnw.supabase.co",
-    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_db1r2c0TrsgT7UUluZIwyQ_zzl4_CSd",
+    "SUPABASE_URL": "https://pgvwokgihfufsrzgbfll.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_QaG8L54azRDzSEXtz5shwg_F4ZU8bJb",
     "AUTH_RECOVERY_URL": "https://takaflow.info-amarghor.workers.dev/",
   },
 }
