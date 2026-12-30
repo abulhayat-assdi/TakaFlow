@@ -1,11 +1,8 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
-import '@fontsource/inter/latin-400.css';
-import '@fontsource/inter/latin-600.css';
-import '@fontsource/inter/latin-700.css';
-import '@fontsource/noto-sans-bengali/bengali-400.css';
-import '@fontsource/noto-sans-bengali/bengali-600.css';
-import '@fontsource/noto-sans-bengali/bengali-700.css';
+import '@fontsource/noto-serif-bengali/bengali-400.css';
+import '@fontsource/noto-serif-bengali/bengali-600.css';
+import '@fontsource/noto-serif-bengali/bengali-700.css';
 import '../../../packages/ui/src/tokens.css';
 import './styles.css';
 

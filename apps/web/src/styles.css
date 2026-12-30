@@ -1,16 +1,37 @@
 * {
   box-sizing: border-box;
 }
+/* Latin text in Tahoma (a free metric-compatible copy is bundled); Bangla in
+   Shonar Bangla where installed, otherwise Noto Serif Bengali. */
+@font-face {
+  font-family: 'TF Tahoma';
+  src:
+    local('Tahoma'),
+    url('/fonts/tahoma.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: 'TF Tahoma';
+  src:
+    local('Tahoma Bold'),
+    local('Tahoma-Bold'),
+    url('/fonts/tahomabd.woff2') format('woff2');
+  font-weight: 600 800;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-206F, U+20AC, U+2122;
+}
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, 'Noto Sans Bengali', sans-serif;
-  font-size: 14px;
+  font-family: 'TF Tahoma', 'Shonar Bangla', 'Noto Serif Bengali', sans-serif;
+  font-size: 15px;
   line-height: 1.6;
 }
 html[lang='bn'] body {
-  font-family: 'Noto Sans Bengali', Inter, sans-serif;
+  font-family: 'TF Tahoma', 'Shonar Bangla', 'Noto Serif Bengali', sans-serif;
 }
 button,
 input,

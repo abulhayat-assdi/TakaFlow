@@ -123,6 +123,10 @@ function multiplier(raw: string) {
 }
 
 const half = re('^সাড়ে$');
+/** A number followed by one of these counts things ("২ কেজি", "৩টা"), not taka. */
+const quantity = re(
+  '^(?:কেজি|কেজির|গ্রাম|লিটার|টা|টি|খানা|পিস|জন|দিন|দিনের|মাস|মাসের|বছর|ঘণ্টা|ঘন্টা|মিনিট|তারিখ|তারিখে|নম্বর|kg|g|l|pcs|pieces|days?|months?|hours?|minutes?|people|persons?|times)$',
+);
 const quarterLess = re('^পৌনে$');
 const takaSuffix = re('(?:টাকা|টাকায়|টাকার)$', 'u');
 
@@ -172,13 +176,22 @@ export function amountsIn(text: string) {
     }
     if (!used) continue;
     const next = (words[j] ?? '').replace(punctuation, '');
+    if (quantity.test(next) || /(?:টা|টি)$/u.test(words[j - 1]!)) {
+      i = j;
+      continue;
+    }
     const taka =
       currency.test(next) ||
       /^৳/.test(words[i]!) ||
       takaSuffix.test(words[j - 1]!.replace(punctuation, ''));
     const value = total + current;
     if (value > 0 && (strong || taka))
-      found.push({ value, start: i, end: taka && currency.test(next) ? j + 1 : j, taka });
+      found.push({
+        value,
+        start: i,
+        end: taka && currency.test(next) ? j + 1 : j,
+        taka,
+      });
     i = j;
   }
   return { words, found };
@@ -208,10 +221,7 @@ const topics: [RegExp, string][] = [
     'bills',
   ],
   [re('ওষুধ|ঔষধ|ডাক্তার|হাসপাতাল|medicine|doctor|hospital|pharmacy'), 'health'],
-  [
-    re('বই|টিউশন|স্কুল|কলেজ|ভার্সিটি|tuition|school|book|course'),
-    'education',
-  ],
+  [re('বই|টিউশন|স্কুল|কলেজ|ভার্সিটি|tuition|school|book|course'), 'education'],
   [
     re('জামা|কাপড়|জুতা|শাড়ি|পাঞ্জাবি|কেনাকাটা|শপিং|shopping|clothes|shoes'),
     'shopping',
@@ -258,11 +268,28 @@ const income = re(
 );
 const yesterday = re('গতকাল|yesterday');
 
+/** Speech engines add no commas, so a phrase with several amounts is cut after each one. */
+function byAmount(part: string) {
+  const { words, found } = amountsIn(part);
+  if (found.length < 2) return [part];
+  const pieces: string[] = [];
+  let from = 0;
+  found.forEach((hit, n) => {
+    const to = n === found.length - 1 ? words.length : hit.end;
+    pieces.push(words.slice(from, to).join(' '));
+    from = to;
+  });
+  return pieces;
+}
+
 export function parseSmart(raw: string): SmartItem[] {
   return nfc(raw)
     .trim()
     .split(splitter)
     .map((part) => (part ?? '').trim().replace(leadingJoin, ''))
+    .filter(Boolean)
+    .flatMap(byAmount)
+    .map((part) => part.trim().replace(leadingJoin, ''))
     .filter(Boolean)
     .slice(0, 20)
     .map((part) => {

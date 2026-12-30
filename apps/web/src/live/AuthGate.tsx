@@ -5,7 +5,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from 'react';
-import { Leaf, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from '@phosphor-icons/react';
 import googleLogo from './assets/google-g.svg';
 import type { Session } from '@supabase/supabase-js';
 import { App as CapacitorApp } from '@capacitor/app';
@@ -514,7 +514,7 @@ function AuthCard({
     <section className="live-auth" aria-labelledby="auth-title">
       <div className="auth-intro">
         <span className="auth-emblem" aria-hidden="true">
-          {secure ? <ShieldCheck size={25} /> : <Leaf size={25} />}
+          {secure ? <ShieldCheck size={25} weight="duotone" /> : '৳'}
         </span>
         <h1 id="auth-title" tabIndex={-1}>
           {title}

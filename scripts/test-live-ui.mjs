@@ -190,6 +190,15 @@ try {
         },
       });
     }
+    if (path === '/api/v1/smart') {
+      assert.equal(route.request().postDataJSON().text, 'I spent 50 taka');
+      return route.fulfill({
+        json: {
+          date: '2026-12-30',
+          items: [{ note: 'spent', amount: '5000', intent: 'expense' }],
+        },
+      });
+    }
     if (path === '/api/v1/ledger') {
       const data = route.request().postDataJSON();
       assert.match(
@@ -265,31 +274,35 @@ try {
   await page.setViewportSize({ width: 358, height: 624 });
   assert.deepEqual(await bottom.getByRole('button').allTextContents(), [
     'Home',
+    'Ledger',
+    'Speak',
     'Reports',
-    'Smart Entry',
-    'Transactions',
-    'More',
+    'Wallets',
   ]);
   assert(await page.locator('.live-nav').isHidden());
   await page.getByRole('button', { name: 'Hide balance' }).click();
   await page.getByRole('button', { name: 'Show balance' }).click();
-  await bottom.getByRole('button', { name: 'Smart Entry' }).click();
-  await page.getByRole('button', { name: 'Voice', exact: true }).click();
+  await bottom.getByRole('button', { name: 'Speak' }).click();
+  await page
+    .getByRole('heading', { name: 'Check before saving', exact: true })
+    .waitFor();
   assert.equal(
-    await page.getByLabel('Your transaction text').inputValue(),
-    'I spent 50 taka',
+    await page.locator('.tf-review-item input[inputmode=decimal]').inputValue(),
+    '50',
   );
-  await page.getByRole('button', { name: 'Type entry' }).click();
-  await page.getByLabel('Your transaction text').fill('I spent on lunch');
+  assert(
+    await page.getByRole('button', { name: /^Save to ledger/ }).isDisabled(),
+    'An entry without a wallet must not be saved',
+  );
   await bottom.getByRole('button', { name: 'Home', exact: true }).click();
-  await page.getByRole('button', { name: 'Add a wallet', exact: true }).click();
+  await page.getByRole('button', { name: 'Add wallet', exact: true }).click();
   await page.getByLabel('Your wallet name').fill('Cash home');
   await page.getByLabel('Opening balance (BDT)').fill('১০০০');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await page.getByText('Cash home', { exact: true }).waitFor();
-  await bottom.getByRole('button', { name: 'More', exact: true }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   const more = page.getByRole('dialog', { name: 'More' });
-  await more.getByRole('button', { name: 'Wallets', exact: true }).waitFor();
+  await more.getByRole('button', { name: /^Budget/ }).waitFor();
   await more.getByRole('button', { name: 'Sign out', exact: true }).waitFor();
   await more.getByRole('button', { name: 'Manual entry', exact: true }).click();
   await page.locator('select[name=wallet]').selectOption(wallet);
@@ -312,6 +325,8 @@ try {
   await bottom.getByRole('button', { name: 'Home', exact: true }).click();
   const chart = page.getByRole('region', { name: 'This month’s spending' });
   await chart.getByText('100%', { exact: true }).waitFor();
+  // Scrolled to the end, the last section must clear the tab bar.
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
   assert(
     await page.evaluate(
       () =>
@@ -321,7 +336,7 @@ try {
     ),
   );
   await page.getByRole('button', { name: 'বাংলা', exact: true }).click();
-  await page.getByRole('button', { name: 'লেনদেন', exact: true }).click();
+  await bottom.getByRole('button', { name: 'খাতা', exact: true }).click();
   await page.getByText('Lunch', { exact: false }).waitFor();
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });

@@ -1,11 +1,5 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  Banknote,
-  Landmark,
-  Smartphone,
-  Wallet as WalletIcon,
-} from 'lucide-react';
-import {
   parseAmount,
   formatBusinessDate,
   normalizeDigits,
@@ -15,6 +9,7 @@ import type { Workspace, EventRow, Catalog, Wallet } from './types';
 import { Field, Notice, Modal, displayMoney } from '../demo/components';
 import { localError, type Copy } from './copy';
 import { request } from './client';
+import { ProviderLogo, TopicIcon } from './brand';
 export const today = () =>
   new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Dhaka',
@@ -134,31 +129,7 @@ export function WalletProviderMark({
 }: {
   provider?: Pick<Catalog, 'kind' | 'code' | 'logo'>;
 }) {
-  if (provider?.logo)
-    return (
-      <img
-        className="provider-mark image"
-        src={'data:image/webp;base64,' + provider.logo}
-        alt=""
-      />
-    );
-  const Icon =
-    provider?.kind === 'bank'
-      ? Landmark
-      : provider?.kind === 'mobile'
-        ? Smartphone
-        : provider?.kind === 'cash'
-          ? Banknote
-          : WalletIcon;
-  return (
-    <span
-      className="provider-mark"
-      data-provider={provider?.code}
-      aria-hidden="true"
-    >
-      <Icon size={20} />
-    </span>
-  );
+  return <ProviderLogo provider={provider} size={42} />;
 }
 
 export function matchesProvider(provider: Catalog, query: string) {
@@ -435,7 +406,7 @@ const intents = [
   'collect',
   'repay',
 ] as const;
-type Intent = (typeof intents)[number];
+export type Intent = (typeof intents)[number];
 export function intentName(c: Copy, key: string) {
   if (key === 'income' || key === 'expense') return c.t(key);
   if (key === 'transfer') return c.b('transfer');
@@ -459,8 +430,13 @@ export function Entry({
   user,
   correcting,
   cancel,
-}: { correcting?: EventRow; cancel?: () => void } & FinanceProps) {
-  const [intent, setIntent] = useState<Intent>('expense');
+  start,
+}: {
+  correcting?: EventRow;
+  cancel?: () => void;
+  start?: Intent;
+} & FinanceProps) {
+  const [intent, setIntent] = useState<Intent>(start ?? 'expense');
   const [add, setAdd] = useState<'category' | 'incomeSource' | null>(null);
   const [draftStatus, setDraftStatus] = useState('');
   const [editor, setEditor] = useState<Record<string, string>>({
@@ -818,56 +794,97 @@ export function History(p: FinanceProps) {
         s.toLowerCase().includes(search.toLowerCase()),
       ),
   );
+  const days = list.reduce<{ date: string; rows: EventRow[] }[]>(
+    (groups, x) => {
+      const last = groups.at(-1);
+      if (last?.date === x.date) last.rows.push(x);
+      else groups.push({ date: x.date, rows: [x] });
+      return groups;
+    },
+    [],
+  );
   return (
     <>
-      <Form
-        c={c}
-        button={c.l('applyFilters')}
-        submit={(f) =>
-          load({
-            query: search,
-            intent,
-            from: value(f, 'from'),
-            to: value(f, 'to'),
-          })
-        }
-      >
-        <div className="form-columns">
-          <Field label={c.b('search')}>
-            <input value={search} onChange={(e) => setSearch(e.target.value)} />
-          </Field>
-          <Field label={c.t('kind')}>
-            <select value={intent} onChange={(e) => setIntent(e.target.value)}>
-              <option value="">—</option>
-              {Array.from(
-                new Set([...intents, 'opening_balance', 'reversal']),
-              ).map((i) => (
-                <option key={i} value={i}>
-                  {intentName(c, i)}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Input type="date" name="from" label={c.l('from')} required={false} />
-          <Input type="date" name="to" label={c.l('to')} required={false} />
-        </div>
-      </Form>
-      {!list.length && <p>{c.l('noRecords')}</p>}
-      <div className="transaction-list">
-        {list.map((x) => (
-          <button
-            key={x.id}
-            className="transaction-row"
-            onClick={() => setSelected(x)}
-          >
-            <span className="row-description">
-              <strong>{intentName(c, x.intent)}</strong>
-              <small>
-                {formatBusinessDate(x.date, locale)} · {x.note}
-              </small>
-            </span>
-            <strong>{displayMoney(x.amount, locale, w.decimals)}</strong>
-          </button>
+      <details className="tf-filters">
+        <summary>{c.l('searchFilter')}</summary>
+        <Form
+          c={c}
+          button={c.l('applyFilters')}
+          submit={(f) =>
+            load({
+              query: search,
+              intent,
+              from: value(f, 'from'),
+              to: value(f, 'to'),
+            })
+          }
+        >
+          <div className="form-columns">
+            <Field label={c.b('search')}>
+              <input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </Field>
+            <Field label={c.t('kind')}>
+              <select
+                value={intent}
+                onChange={(e) => setIntent(e.target.value)}
+              >
+                <option value="">—</option>
+                {Array.from(
+                  new Set([...intents, 'opening_balance', 'reversal']),
+                ).map((i) => (
+                  <option key={i} value={i}>
+                    {intentName(c, i)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Input
+              type="date"
+              name="from"
+              label={c.l('from')}
+              required={false}
+            />
+            <Input type="date" name="to" label={c.l('to')} required={false} />
+          </div>
+        </Form>
+      </details>
+      {!list.length && <p className="tf-empty">{c.l('noRecords')}</p>}
+      <div className="transaction-list tf-days">
+        {days.map((day) => (
+          <section key={day.date} className="tf-day">
+            <h2>{formatBusinessDate(day.date, locale)}</h2>
+            <div className="tf-list">
+              {day.rows.map((x) => {
+                const name = x.note || intentName(c, x.intent);
+                const income =
+                  x.intent === 'income' && !x.amount.startsWith('-');
+                return (
+                  <button
+                    key={x.id}
+                    className="transaction-row tf-row"
+                    onClick={() => setSelected(x)}
+                  >
+                    <TopicIcon text={name} intent={x.intent} />
+                    <span className="row-description tf-row-text">
+                      <strong>{name}</strong>
+                      <small>{intentName(c, x.intent)}</small>
+                    </span>
+                    <strong className="tf-row-amount" data-positive={income}>
+                      {income ? '+' : ''}
+                      {displayMoney(
+                        x.amount.replace(/^-/, ''),
+                        locale,
+                        w.decimals,
+                      )}
+                    </strong>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
         ))}
       </div>
       {more && (loaded ?? w.transactions).length > 0 && (
@@ -1171,64 +1188,88 @@ export function Reports({ w, c, locale, token }: FinanceProps) {
   }
   return (
     <>
-      <h2>{c.l('insight')}</h2>
-      <div className="stats">
-        {(['income', 'expense'] as const).map((k) => (
-          <article className="stat-card" key={k}>
-            <span>{c.t(k)}</span>
-            <strong>{displayMoney(totals[k], locale, w.decimals)}</strong>
-          </article>
-        ))}
-      </div>
-      <Form
-        c={c}
-        button={c.l('reportRange')}
-        submit={async (f) => {
-          const selected = { from: value(f, 'from'), to: value(f, 'to') };
-          setTotals(
-            await request(
-              token,
-              '/api/v1/report?' + new URLSearchParams(selected),
-            ),
-          );
-          setRange(selected);
-        }}
-      >
-        <Input
-          name="from"
-          label={c.l('from')}
-          type="date"
-          value={today().slice(0, 7) + '-01'}
-        />
-        <Input name="to" label={c.l('to')} type="date" value={today()} />
-      </Form>
-      <section className="panel">
-        <h3>{c.l('spendingByCategory')}</h3>
-        {breakdown.length === 0 && <p>{c.l('noRecords')}</p>}
-        <div className="live-breakdown">
-          {breakdown.map((row) => {
-            const total = BigInt(totals.expense);
-            const percent =
-              total > 0n && BigInt(row.total) > 0n
-                ? Number((BigInt(row.total) * 100n) / total)
-                : 0;
-            const name = catalogName(row, locale);
-            return (
-              <div key={row.id ?? name}>
-                <strong>{name}</strong>
-                <span>{displayMoney(row.total, locale, w.decimals)}</span>
-                <progress
-                  max={100}
-                  value={Math.min(100, percent)}
-                  aria-label={name}
-                />
-              </div>
-            );
-          })}
-        </div>
+      <section className="tf-report-total">
+        <span>{c.t('expense')}</span>
+        <strong>{displayMoney(totals.expense, locale, w.decimals)}</strong>
+        <p>
+          {c.t('income')}{' '}
+          <b>{displayMoney(totals.income, locale, w.decimals)}</b>
+        </p>
       </section>
-      <button onClick={() => void download()}>{c.l('download')}</button>
-      <div className="actions">
+      <details className="tf-filters">
+        <summary>{c.l('changePeriod')}</summary>
+        <Form
+          c={c}
+          button={c.l('reportRange')}
+          submit={async (f) => {
+            const selected = { from: value(f, 'from'), to: value(f, 'to') };
+            setTotals(
+              await request(
+                token,
+                '/api/v1/report?' + new URLSearchParams(selected),
+              ),
+            );
+            setRange(selected);
+          }}
+        >
+          <Input
+            name="from"
+            label={c.l('from')}
+            type="date"
+            value={today().slice(0, 7) + '-01'}
+          />
+          <Input name="to" label={c.l('to')} type="date" value={today()} />
+        </Form>
+      </details>
+      <section className="tf-section">
+        <div className="tf-section-head">
+          <h2>{c.l('spendingByCategory')}</h2>
+        </div>
+        {breakdown.length === 0 && (
+          <p className="tf-empty">{c.l('noRecords')}</p>
+        )}
+        {breakdown.length > 0 && (
+          <div className="tf-list live-breakdown">
+            {breakdown.map((row) => {
+              const total = BigInt(totals.expense);
+              const percent =
+                total > 0n && BigInt(row.total) > 0n
+                  ? Number((BigInt(row.total) * 100n) / total)
+                  : 0;
+              const name = catalogName(row, locale);
+              return (
+                <div key={row.id ?? name} className="tf-row tf-break">
+                  <TopicIcon
+                    text={[name, row.name_en].join(' ')}
+                    intent="expense"
+                  />
+                  <div>
+                    <div className="tf-break-top">
+                      <strong>{name}</strong>
+                      <span>
+                        {displayMoney(row.total, locale, w.decimals)}
+                        <small>
+                          {new Intl.NumberFormat(locale).format(
+                            Math.min(100, percent),
+                          )}
+                          %
+                        </small>
+                      </span>
+                    </div>
+                    <progress
+                      max={100}
+                      value={Math.min(100, percent)}
+                      aria-label={name}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+      <div className="actions tf-report-actions">
+        <button onClick={() => void download()}>{c.l('download')}</button>
         <button
           onClick={() => {
             setMessage('');

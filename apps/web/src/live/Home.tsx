@@ -1,124 +1,195 @@
 import { useState } from 'react';
-import { ArrowDown, ArrowUp, Eye, EyeOff, Layers3 } from 'lucide-react';
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  ArrowsLeftRight,
+  Eye,
+  EyeSlash,
+  Handshake,
+  Plus,
+} from '@phosphor-icons/react';
 import {
   formatBusinessDate,
   type Locale,
 } from '../../../../packages/shared/src/money';
 import { displayMoney } from '../demo/components';
-import { catalogName, intentName } from './Finance';
+import { catalogName, intentName, today, type Intent } from './Finance';
+import { ProviderLogo, TopicIcon } from './brand';
 import type { Copy } from './copy';
 import type { Workspace } from './types';
 
-const colors = ['#02863f', '#ffca55', '#08b99d', '#985de7', '#7698f6'];
+const colors = ['#3a1d47', '#f2a93b', '#2c7a4f', '#8a6fb0', '#c98b8b'];
 
 export function Home({
   w,
   c,
   locale,
   openRecent,
+  openWallets,
+  start,
 }: {
   w: Workspace;
   c: Copy;
   locale: Locale;
   openRecent: () => void;
+  openWallets: () => void;
+  start: (intent: Intent | 'debts') => void;
 }) {
   const [balanceVisible, setBalanceVisible] = useState(true);
-  const hour = Number(
-    new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Dhaka',
-      hour: 'numeric',
-      hourCycle: 'h23',
-    }).format(new Date()),
-  );
-  const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-  const balance = w.wallets.reduce(
+  const active = w.wallets.filter((wallet) => !wallet.archived);
+  const balance = active.reduce(
     (sum, wallet) => sum + BigInt(wallet.balance),
     0n,
   );
-  const hasWallet = w.wallets.some((wallet) => !wallet.archived);
   const money = (value: string | bigint) =>
     displayMoney(value, locale, w.decimals);
+  const hidden = '••••••';
+  const day = today();
+  const todays = w.transactions.filter((x) => x.date === day);
+  const recent = (todays.length ? todays : w.transactions).slice(0, 6);
+  const actions = [
+    { key: 'expense', icon: ArrowUpRight, label: c.t('expense') },
+    { key: 'income', icon: ArrowDownLeft, label: c.t('income') },
+    { key: 'transfer', icon: ArrowsLeftRight, label: c.l('transferShort') },
+    { key: 'debts', icon: Handshake, label: c.l('debts') },
+  ] as const;
 
   return (
-    <div className="customer-home">
-      <h1 className="customer-greeting">
-        <span>{c.l(greeting)}</span>
-        {w.profile.display_name.trim() || w.profile.contact_email}{' '}
-        <span aria-hidden="true" className="customer-wave">
-          👋
-        </span>
-      </h1>
-      <div className="customer-balances">
-        <article className="customer-balance">
-          <span className="customer-balance-icon">
-            <Layers3 size={25} aria-hidden="true" />
-          </span>
-          <div>
-            <span>{c.l('totalBalance')}</span>
-            <strong
-              aria-label={balanceVisible ? undefined : c.l('balanceHidden')}
-            >
-              {balanceVisible ? money(balance) : '••••••'}
-            </strong>
-          </div>
-          <button
-            type="button"
-            className="customer-balance-toggle"
-            aria-label={c.l(balanceVisible ? 'hideBalance' : 'showBalance')}
-            onClick={() => setBalanceVisible((visible) => !visible)}
-          >
-            {balanceVisible ? (
-              <Eye size={21} aria-hidden="true" />
-            ) : (
-              <EyeOff size={21} aria-hidden="true" />
-            )}
-          </button>
-        </article>
-        <article className="customer-metric customer-income">
-          <span className="customer-metric-icon">
-            <ArrowUp size={21} aria-hidden="true" />
-          </span>
-          <div>
-            <span>{c.l('totalIncome')}</span>
-            <strong>{money(w.monthly.income)}</strong>
-          </div>
-        </article>
-        <article className="customer-metric customer-expense">
-          <span className="customer-metric-icon">
-            <ArrowDown size={21} aria-hidden="true" />
-          </span>
-          <div>
-            <span>{c.l('totalExpense')}</span>
-            <strong>{money(w.monthly.expense)}</strong>
-          </div>
-        </article>
-      </div>
-      <div className="customer-home-details">
-        <MonthlySpending w={w} c={c} locale={locale} />
-        <section className="panel live-recent" data-has-wallet={hasWallet}>
-          <div className="live-section-heading">
-            <h2>{c.b('recent')}</h2>
-            <button onClick={openRecent}>
-              {hasWallet ? c.l('viewAll') : c.t('createWallet')}
-            </button>
-          </div>
-          {w.transactions.length ? (
-            <ul className="live-recent-list">
-              {w.transactions.slice(0, 5).map((x) => (
-                <li key={x.id}>
-                  <div>
-                    <strong>{x.note || intentName(c, x.intent)}</strong>
-                    <small>{formatBusinessDate(x.date, locale)}</small>
-                  </div>
-                  <strong>{money(x.amount)}</strong>
-                </li>
-              ))}
-            </ul>
+    <div className="tf-home">
+      <section className="tf-balance" aria-label={c.l('totalBalance')}>
+        <span className="tf-balance-label">{c.l('inHand')}</span>
+        <strong
+          className="tf-balance-value"
+          aria-label={balanceVisible ? undefined : c.l('balanceHidden')}
+        >
+          {balanceVisible ? money(balance) : hidden}
+        </strong>
+        <button
+          type="button"
+          className="tf-balance-toggle"
+          aria-label={c.l(balanceVisible ? 'hideBalance' : 'showBalance')}
+          onClick={() => setBalanceVisible((visible) => !visible)}
+        >
+          {balanceVisible ? (
+            <Eye size={16} aria-hidden="true" />
           ) : (
-            <p className="live-empty">{c.l('noRecords')}</p>
+            <EyeSlash size={16} aria-hidden="true" />
           )}
-        </section>
+          {c.l(balanceVisible ? 'hideBalance' : 'showBalance')}
+        </button>
+      </section>
+
+      <div className="tf-month">
+        <div className="tf-month-in">
+          <span>
+            <ArrowDownLeft size={13} weight="bold" aria-hidden="true" />
+            {c.l('monthIncome')}
+          </span>
+          <strong>{balanceVisible ? money(w.monthly.income) : hidden}</strong>
+        </div>
+        <i aria-hidden="true" />
+        <div>
+          <span>
+            <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
+            {c.l('monthExpense')}
+          </span>
+          <strong>{balanceVisible ? money(w.monthly.expense) : hidden}</strong>
+        </div>
       </div>
+
+      <nav className="tf-actions" aria-label={c.l('quickActions')}>
+        {actions.map(({ key, icon: Glyph, label }) => (
+          <button key={key} type="button" onClick={() => start(key)}>
+            <span>
+              <Glyph size={26} weight="duotone" aria-hidden="true" />
+            </span>
+            {label}
+          </button>
+        ))}
+      </nav>
+
+      <section className="tf-section" aria-labelledby="tf-wallets">
+        <div className="tf-section-head">
+          <h2 id="tf-wallets">{c.b('wallets')}</h2>
+          <button type="button" onClick={openWallets}>
+            {active.length ? c.l('viewAll') : c.t('createWallet')}
+          </button>
+        </div>
+        <div className="tf-wallets">
+          {active.slice(0, 3).map((wallet) => {
+            const provider = w.providers.find(
+              (item) => item.id === wallet.provider_id,
+            );
+            return (
+              <button
+                type="button"
+                key={wallet.id}
+                className="tf-wallet"
+                onClick={openWallets}
+              >
+                <ProviderLogo provider={provider} />
+                <span className="tf-wallet-name">{wallet.name}</span>
+                <strong>
+                  {balanceVisible ? money(wallet.balance) : hidden}
+                </strong>
+              </button>
+            );
+          })}
+          {active.length < 3 && (
+            <button
+              type="button"
+              className="tf-wallet tf-wallet-add"
+              onClick={openWallets}
+            >
+              <span className="tf-logo" data-tone="add">
+                <Plus size={22} aria-hidden="true" />
+              </span>
+              <span className="tf-wallet-name">{c.l('addWallet')}</span>
+            </button>
+          )}
+        </div>
+      </section>
+
+      <section className="tf-section" aria-labelledby="tf-today">
+        <div className="tf-section-head">
+          <h2 id="tf-today">
+            {todays.length || !w.transactions.length
+              ? c.l('todayLedger')
+              : c.b('recent')}
+          </h2>
+          <button type="button" onClick={openRecent}>
+            {c.l('openLedger')}
+          </button>
+        </div>
+        {recent.length ? (
+          <ul className="tf-list">
+            {recent.map((x) => {
+              const name = x.note || intentName(c, x.intent);
+              const income = x.intent === 'income' && !x.amount.startsWith('-');
+              return (
+                <li key={x.id} className="tf-row">
+                  <TopicIcon text={name} intent={x.intent} />
+                  <div className="tf-row-text">
+                    <strong>{name}</strong>
+                    <small>
+                      {intentName(c, x.intent)},{' '}
+                      {formatBusinessDate(x.date, locale)}
+                    </small>
+                  </div>
+                  <strong className="tf-row-amount" data-positive={income}>
+                    {income ? '+' : ''}
+                    {money(x.amount.replace(/^-/, ''))}
+                  </strong>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="tf-empty">{c.l('noRecords')}</p>
+        )}
+      </section>
+
+      <MonthlySpending w={w} c={c} locale={locale} />
     </div>
   );
 }
@@ -162,57 +233,46 @@ function MonthlySpending({
           },
         ]
       : spending;
-  let cumulative = 0n;
-  const stops = items.map((row, index) => {
-    const start = Number((cumulative * 10000n) / total) / 100;
-    cumulative += row.amount;
-    const end = Number((cumulative * 10000n) / total) / 100;
-    return `${colors[index]} ${start}% ${end}%`;
-  });
   const formatPercent = new Intl.NumberFormat(locale, {
     style: 'percent',
     maximumFractionDigits: 0,
   });
   return (
-    <section className="customer-spending" aria-labelledby="monthly-spending">
-      <h2 id="monthly-spending">{c.l('monthlySpending')}</h2>
-      <div className="customer-spending-layout">
-        <div
-          className="customer-spending-ring"
-          style={{
-            background: stops.length
-              ? `conic-gradient(${stops.join(', ')})`
-              : undefined,
-          }}
-        >
-          <div>
-            <span>{c.t('expense')}</span>
-            <strong>
-              {displayMoney(w.monthly.expense, locale, w.decimals)}
-            </strong>
-          </div>
-        </div>
-        {items.length ? (
-          <ul className="customer-spending-legend">
-            {items.map((item, index) => (
-              <li key={item.id}>
-                <span
-                  className="customer-spending-dot"
-                  style={{ backgroundColor: colors[index] }}
-                />
-                <span title={item.name}>{item.name}</span>
-                <strong>
-                  {formatPercent.format(
-                    Number((item.amount * 10000n) / total) / 10000,
-                  )}
-                </strong>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="live-empty">{c.l('noMonthlySpending')}</p>
-        )}
+    <section
+      className="tf-section customer-spending"
+      aria-labelledby="monthly-spending"
+    >
+      <div className="tf-section-head">
+        <h2 id="monthly-spending">{c.l('monthlySpending')}</h2>
       </div>
+      {items.length ? (
+        <ul className="tf-spend">
+          {items.map((item, index) => {
+            const share = Number((item.amount * 10000n) / total) / 10000;
+            return (
+              <li key={item.id}>
+                <div>
+                  <span title={item.name}>{item.name}</span>
+                  <strong>
+                    {displayMoney(item.amount, locale, w.decimals)}
+                    <small>{formatPercent.format(share)}</small>
+                  </strong>
+                </div>
+                <span className="tf-bar" aria-hidden="true">
+                  <i
+                    style={{
+                      width: `${Math.max(share * 100, 2)}%`,
+                      background: colors[index],
+                    }}
+                  />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <p className="tf-empty">{c.l('noMonthlySpending')}</p>
+      )}
     </section>
   );
 }

@@ -2,23 +2,22 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Bell,
-  House,
-  Menu,
-  Mic,
-  ChartNoAxesCombined,
-  CircleHelp,
+  BookOpenText,
+  ChartPieSlice,
+  CheckCircle,
   CreditCard,
-  Globe2,
-  LayoutDashboard,
-  Leaf,
-  List,
-  LogOut,
-  PieChart,
-  Plus,
-  Settings,
-  Tags,
+  GearSix,
+  Globe,
+  House,
+  Microphone,
+  PencilSimpleLine,
+  Question,
+  SignOut,
+  SquaresFour,
+  Tag,
+  Target,
   Wallet,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import type { Session } from '@supabase/supabase-js';
 import { type Locale } from '../../../../packages/shared/src/money';
 import { useSaasLocale } from '../demo/locale';
@@ -42,9 +41,11 @@ import {
 import { Smart, OfflineText } from './Smart';
 import type { Workspace } from './types';
 import { Home } from './Home';
+import type { Intent } from './Finance';
 import { Privacy } from './Privacy';
 import './live.css';
 import './customer.css';
+import './v3.css';
 
 const tabs = [
   'overview',
@@ -61,35 +62,28 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number];
 const tabIcons = {
-  overview: LayoutDashboard,
+  overview: House,
   wallets: Wallet,
-  manual: Plus,
-  transactions: List,
-  smart: Mic,
-  categories: Tags,
-  budgets: PieChart,
-  reports: ChartNoAxesCombined,
-  settings: Settings,
+  manual: PencilSimpleLine,
+  transactions: BookOpenText,
+  smart: Microphone,
+  categories: Tag,
+  budgets: Target,
+  reports: ChartPieSlice,
+  settings: GearSix,
   myPlan: CreditCard,
-  support: CircleHelp,
+  support: Question,
 } satisfies Record<Tab, typeof Wallet>;
-const mobileTabs = ['overview', 'reports', 'smart', 'transactions'] as const;
+const mobileTabs = [
+  'overview',
+  'transactions',
+  'smart',
+  'reports',
+  'wallets',
+] as const;
 const moreTabs = tabs.filter(
   (tab) => !mobileTabs.some((mobile) => mobile === tab),
 );
-const tabTones: Record<Tab, string> = {
-  overview: 'mint',
-  wallets: 'teal',
-  manual: 'mint',
-  transactions: 'blue',
-  smart: 'violet',
-  categories: 'violet',
-  budgets: 'amber',
-  reports: 'blue',
-  settings: 'teal',
-  myPlan: 'mint',
-  support: 'amber',
-};
 function Customer({
   session,
   c,
@@ -108,10 +102,22 @@ function Customer({
       : 'overview',
   );
   const [more, setMore] = useState(false);
+  const [entryStart, setEntryStart] = useState<Intent>('expense');
+  const [voice, setVoice] = useState(0);
+  const [toast, setToast] = useState('');
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(''), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
   function navigate(next: Tab) {
     setTab(next);
     setMore(false);
     if (next !== tab) window.scrollTo(0, 0);
+  }
+  function listen() {
+    setVoice((v) => v + 1);
+    navigate('smart');
   }
   const [failure, setFailure] = useState<unknown>(null);
   const [retry, setRetry] = useState(0);
@@ -160,9 +166,24 @@ function Customer({
   const p: FinanceProps = { w, c, locale, token, send, user: session.user.id };
   const views: Record<Exclude<Tab, 'overview'>, () => React.ReactNode> = {
     wallets: () => <Wallets {...p} />,
-    manual: () => <Entry {...p} />,
+    manual: () => <Entry key={entryStart} {...p} start={entryStart} />,
     transactions: () => <History {...p} />,
-    smart: () => <Smart {...p} />,
+    smart: () => (
+      <Smart
+        key={voice}
+        {...p}
+        autoStart={voice > 0}
+        onClose={() => navigate('overview')}
+        onSaved={(count) => {
+          setToast(
+            new Intl.NumberFormat(locale).format(count) +
+              ' · ' +
+              c.l('savedToLedger'),
+          );
+          navigate('overview');
+        }}
+      />
+    ),
     categories: () => <CatalogEditor {...p} />,
     budgets: () => <Planning {...p} />,
     reports: () => <Reports {...p} />,
@@ -236,66 +257,112 @@ function Customer({
       </>
     ),
   };
+  const name = w.profile.display_name.trim() || w.profile.contact_email;
+  const initials = Array.from(name.trim())
+    .filter((ch) => /\p{L}/u.test(ch))
+    .slice(0, 1)
+    .join('')
+    .toUpperCase();
+  const hour = Number(
+    new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Dhaka',
+      hour: 'numeric',
+      hourCycle: 'h23',
+    }).format(new Date()),
+  );
+  const greeting = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
+  const tabLabel = (name: Tab) =>
+    name === 'overview'
+      ? c.l('home')
+      : name === 'transactions'
+        ? c.l('ledger')
+        : name === 'reports'
+          ? c.l('mobileReports')
+          : name === 'wallets'
+            ? c.l('walletsShort')
+            : name === 'smart'
+              ? c.l('speak')
+              : label(name);
   return (
-    <div className="live-workspace">
-      <header className="live-mobile-header">
+    <div className="live-workspace tf-app" data-tab={tab}>
+      <header className="live-mobile-header tf-top">
         {tab === 'overview' ? (
-          <a href="/" className="live-brand">
-            <span className="brand-mark">
-              <Leaf size={19} aria-hidden="true" />
+          <div className="tf-hello">
+            <span className="tf-avatar" aria-hidden="true">
+              {initials || '৳'}
             </span>
-            TakaFlow
-          </a>
+            <h1>
+              <small>{c.l(greeting).replace(/,$/, '')}</small>
+              {name}
+            </h1>
+          </div>
         ) : (
-          <div className="live-mobile-title">
+          <div className="live-mobile-title tf-title">
             <button
-              className="customer-icon-button"
+              className="tf-icon-button"
               onClick={() => navigate('overview')}
               aria-label={c.l('backToHome')}
             >
-              <ArrowLeft size={21} aria-hidden="true" />
+              <ArrowLeft size={20} aria-hidden="true" />
             </button>
-            <span>{label(tab)}</span>
+            <span>{tabLabel(tab)}</span>
           </div>
         )}
-        <div className="live-mobile-actions">
+        <div className="live-mobile-actions tf-top-actions">
           <button
-            className="customer-language"
+            className="tf-lang"
             onClick={toggle}
             lang={locale === 'en' ? 'bn' : 'en'}
           >
             {locale === 'en' ? 'বাংলা' : 'English'}
           </button>
-          {tab === 'overview' && (
-            <button
-              className="customer-icon-button"
-              onClick={() => navigate('support')}
-              aria-label={c.t('support')}
-            >
-              <Bell size={20} aria-hidden="true" />
-            </button>
-          )}
+          <button
+            className="tf-icon-button"
+            onClick={() => navigate('support')}
+            aria-label={c.t('support')}
+          >
+            <Bell size={20} aria-hidden="true" />
+          </button>
+          <button
+            className="tf-icon-button tf-more-button"
+            aria-haspopup="dialog"
+            aria-expanded={more}
+            onClick={() => setMore(true)}
+            aria-label={c.b('more')}
+          >
+            <SquaresFour size={20} aria-hidden="true" />
+          </button>
         </div>
       </header>
-      <nav className="live-nav" aria-label={c.b('navigation')}>
+      <nav className="live-nav tf-rail" aria-label={c.b('navigation')}>
+        <a href="/" className="tf-brand">
+          <span aria-hidden="true">৳</span>TakaFlow
+        </a>
         {tabs.map((name) => {
           const Icon = tabIcons[name];
           return (
             <button
               key={name}
-              data-tone={tabTones[name]}
               aria-current={tab === name ? 'page' : undefined}
-              onClick={() => navigate(name)}
+              onClick={() => (name === 'smart' ? listen() : navigate(name))}
             >
-              <Icon size={17} aria-hidden="true" />
-              <span>{label(name)}</span>
+              <Icon
+                size={20}
+                weight={tab === name ? 'fill' : 'regular'}
+                aria-hidden="true"
+              />
+              <span>{name === 'smart' ? label(name) : tabLabel(name)}</span>
             </button>
           );
         })}
+        <button className="danger" onClick={() => void auth?.signOut()}>
+          <SignOut size={20} aria-hidden="true" />
+          <span>{c.l('signOut')}</span>
+        </button>
       </nav>
-      <div className="live-content">
-        {tab !== 'overview' && (
-          <h1 className="live-customer-title">{label(tab)}</h1>
+      <div className="live-content tf-content">
+        {tab !== 'overview' && tab !== 'smart' && (
+          <h1 className="live-customer-title">{tabLabel(tab)}</h1>
         )}
         {Boolean(failure) && (
           <Notice kind="error">
@@ -306,63 +373,66 @@ function Customer({
           </Notice>
         )}
         {tab === 'overview' ? (
-          <Home
-            w={w}
-            c={c}
-            locale={locale}
-            openRecent={() =>
-              navigate(
-                w.wallets.some((wallet) => !wallet.archived)
-                  ? 'transactions'
-                  : 'wallets',
-              )
-            }
-          />
+          <>
+            <button type="button" className="tf-ask" onClick={listen}>
+              <span>
+                {c.l('askPrompt')}
+                <b>{c.l('askExample')}</b>
+              </span>
+              <i aria-hidden="true">
+                <Microphone size={22} weight="fill" />
+              </i>
+            </button>
+            <Home
+              w={w}
+              c={c}
+              locale={locale}
+              openRecent={() =>
+                navigate(
+                  w.wallets.some((wallet) => !wallet.archived)
+                    ? 'transactions'
+                    : 'wallets',
+                )
+              }
+              openWallets={() => navigate('wallets')}
+              start={(intent) => {
+                setEntryStart(intent === 'debts' ? 'lend' : intent);
+                navigate('manual');
+              }}
+            />
+          </>
         ) : (
           views[tab]()
         )}
       </div>
-      <nav className="live-mobile-nav" aria-label={c.b('navigation')}>
+      {toast && (
+        <div className="tf-toast" role="status">
+          <CheckCircle size={26} weight="fill" aria-hidden="true" />
+          <span>{toast}</span>
+        </div>
+      )}
+      <nav className="live-mobile-nav tf-tabbar" aria-label={c.b('navigation')}>
         {mobileTabs.map((name) => {
-          const Icon =
-            name === 'overview'
-              ? House
-              : name === 'reports'
-                ? ChartNoAxesCombined
-                : name === 'transactions'
-                  ? Wallet
-                  : Mic;
+          const Icon = tabIcons[name];
+          const current = tab === name;
           return (
             <button
               key={name}
               className={name === 'smart' ? 'live-mobile-mic' : undefined}
-              aria-current={tab === name ? 'page' : undefined}
-              onClick={() => navigate(name)}
+              aria-current={current ? 'page' : undefined}
+              onClick={() => (name === 'smart' ? listen() : navigate(name))}
             >
               <span className="live-mobile-nav-icon">
-                <Icon size={name === 'smart' ? 25 : 20} aria-hidden="true" />
+                <Icon
+                  size={name === 'smart' ? 26 : 23}
+                  weight={name === 'smart' || current ? 'fill' : 'regular'}
+                  aria-hidden="true"
+                />
               </span>
-              <span>
-                {name === 'overview'
-                  ? c.l('home')
-                  : name === 'reports'
-                    ? c.l('mobileReports')
-                    : label(name)}
-              </span>
+              <span>{tabLabel(name)}</span>
             </button>
           );
         })}
-        <button
-          aria-haspopup="dialog"
-          aria-expanded={more}
-          aria-current={moreTabs.includes(tab) ? 'page' : undefined}
-          onClick={() => setMore(true)}
-        >
-          <span className="live-mobile-nav-icon">
-            <Menu size={20} aria-hidden="true" />
-          </span>
-          <span>{c.b('more')}</span>
-        </button>
       </nav>
       {more && (
         <Modal title={c.b('more')} onClose={() => setMore(false)} t={c.t}>
@@ -375,13 +445,13 @@ function Customer({
                   aria-current={tab === name ? 'page' : undefined}
                   onClick={() => navigate(name)}
                 >
-                  <Icon size={19} aria-hidden="true" />
+                  <Icon size={20} aria-hidden="true" />
                   <span>{label(name)}</span>
                 </button>
               );
             })}
             <button className="danger" onClick={() => void auth?.signOut()}>
-              <LogOut size={19} aria-hidden="true" />
+              <SignOut size={20} aria-hidden="true" />
               <span>{c.l('signOut')}</span>
             </button>
           </div>
@@ -525,19 +595,19 @@ export default function LiveApp() {
       </a>
       <header className="live-header">
         <a href={admin ? '/admin' : '/'} className="live-brand">
-          <span className="brand-mark">
-            <Leaf size={20} />
+          <span className="brand-mark tf-mark" aria-hidden="true">
+            ৳
           </span>
           TakaFlow
         </a>
         <div className="header-actions">
           <button onClick={toggle} lang={locale === 'en' ? 'bn' : 'en'}>
-            <Globe2 size={16} aria-hidden="true" />
+            <Globe size={16} aria-hidden="true" />
             {locale === 'en' ? 'বাংলা' : 'English'}
           </button>
           {signedIn && (
             <button className="danger" onClick={() => void auth?.signOut()}>
-              <LogOut size={16} />
+              <SignOut size={16} />
               {c.l('signOut')}
             </button>
           )}

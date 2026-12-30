@@ -876,7 +876,7 @@
   color: var(--primary-hover);
 }
 .code-label code {
-  font-family: Inter, sans-serif;
+  font-family: 'TF Tahoma', 'Noto Serif Bengali', sans-serif;
   font-weight: 600;
 }
 .users-filters {
