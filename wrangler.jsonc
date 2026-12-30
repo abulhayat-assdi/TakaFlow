@@ -19,8 +19,10 @@
   "alias": { "sharp": "./apps/api/src/no-sharp.ts" },
   "assets": {
     "directory": "./apps/web/dist",
+    "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/billing/*", "/health/*"],
+    // /assets runs through the Worker so a missing built file gets a 404, never the page.
+    "run_worker_first": ["/api/*", "/billing/*", "/health/*", "/assets/*"],
   },
   "hyperdrive": [
     {
