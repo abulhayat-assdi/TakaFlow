@@ -415,7 +415,10 @@ export function configuredRuntime() {
       throw new Error(
         'Set PUBLIC_APP_URL and SUPABASE_URL to HTTPS origins without trailing slashes.',
       );
-    if ((process.env.PROMO_SECRET?.length ?? 0) < 32)
+    // Without a PROMO_SECRET, promotion codes answer "service unavailable" and the
+    // rest of the app works, so a first deployment can start without it.
+    const promo = process.env.PROMO_SECRET?.length ?? 0;
+    if (promo > 0 && promo < 32)
       throw new Error('Set a stable PROMO_SECRET of at least 32 characters.');
     const billing = [
       process.env.SSLCOMMERZ_MODE,
