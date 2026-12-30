@@ -30,12 +30,12 @@ here changes it.
    do not start builds.
 2. In Cloudflare, open **Workers & Pages → Create → Import a repository**, pick
    TakaFlow, keep the name `takaflow` (it must match `wrangler.jsonc`), branch `main`.
-   Build command `npm run build:live`, deploy command `npx wrangler deploy`.
+   Deploy command `npx wrangler deploy` (it runs `npm run build:cloudflare` itself, so the build command can stay `npm run build`).
 3. Under the Worker's **Settings → Variables and secrets**, add the secret
    `PROMO_SECRET` (at least 32 random characters, never changed later). Add the three
    SSLCOMMERZ or the three AI values only when enabling those features.
 
-Public values live in `wrangler.jsonc` (`vars`) and `apps/web/.env.production`.
+Public values live in `wrangler.jsonc` (`vars`) and `.env.cloudflare`.
 If the Worker's address is not `https://takaflow.mohammadabulhayatt.workers.dev`, change it in
 `vars` and push.
 
@@ -53,7 +53,7 @@ real mailbox, add a wallet and an entry, and switch languages.
 
 ## Local run
 
-`npm run build:live && npx wrangler dev` serves the same Worker on port 8787. Point
+`npm run build:cloudflare && npx wrangler dev` serves the same Worker on port 8787. Point
 `hyperdrive[0].localConnectionString` at a local database with the migrations and the
 runtime role, and put development values in `.dev.vars` (not committed).
 

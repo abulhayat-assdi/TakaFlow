@@ -15,7 +15,7 @@
   "placement": { "mode": "smart" },
   // `wrangler deploy` always builds the real (live) app first, whatever build command
   // the Cloudflare dashboard runs before it. A plain `npm run build` makes the demo.
-  "build": { "command": "npm run build:live" },
+  "build": { "command": "npm run build:cloudflare" },
   "alias": { "sharp": "./apps/api/src/no-sharp.ts" },
   "assets": {
     "directory": "./apps/web/dist",

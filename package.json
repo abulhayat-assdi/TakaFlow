@@ -31,7 +31,8 @@
     "test:local-auth": "node scripts/test-local-auth.mjs",
     "privacy:erase": "node --env-file-if-exists=.env --import tsx scripts/erase-account.ts",
     "test:release": "bash scripts/test-release.sh",
-    "deploy:cloudflare": "npm run build:live && wrangler deploy"
+    "build:cloudflare": "VITE_APP_MODE=live vite build apps/web --mode cloudflare && node scripts/offline-shell.mjs",
+    "deploy:cloudflare": "wrangler deploy"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
