@@ -130,6 +130,12 @@ try {
       }
     };
   });
+  const canWebp = await page.evaluate(() =>
+    document
+      .createElement('canvas')
+      .toDataURL('image/webp')
+      .startsWith('data:image/webp'),
+  );
   const errors = [];
   let lastEntry;
   let signedIn = false;
@@ -152,10 +158,13 @@ try {
       if (route.request().method() === 'POST') {
         const data = route.request().postDataJSON();
         assert.equal(data.kind, 'bank');
-        assert.equal(
+        // The browser shrinks the upload to a WebP of at most 128 pixels.
+        // (Browsers without a WebP encoder send the original file instead.)
+        assert.match(
           data.logo,
-          'data:image/png;base64,' + png.toString('base64'),
+          canWebp ? /^data:image\/webp;base64,/ : /^data:image\/png;base64,/,
         );
+        assert(Buffer.from(data.logo.split(',')[1], 'base64').length <= 25600);
         providers.push({
           id: crypto.randomUUID(),
           code: data.code,

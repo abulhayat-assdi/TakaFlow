@@ -1,3 +1,4 @@
+import { readLogo } from '../logo';
 import { useState, type FormEvent } from 'react';
 import { Plus, Pencil, Archive, RotateCcw, Landmark, Tags } from 'lucide-react';
 import { useDemo } from '../demo/DemoProvider';
@@ -171,15 +172,7 @@ function CatalogEditor({
     }
     setLoading(true);
     try {
-      const bitmap = await createImageBitmap(file);
-      if (bitmap.width > 4096 || bitmap.height > 4096) throw new Error();
-      bitmap.close();
-      const result = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      const result = await readLogo(file);
       setLogo(result);
       setError('');
     } catch {

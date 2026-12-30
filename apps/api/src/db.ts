@@ -1,4 +1,4 @@
-import { Pool, type PoolClient } from 'pg';
+import { Client, Pool, type PoolClient } from 'pg';
 import { ApiError } from './ledger';
 const connectionString = process.env.DATABASE_URL;
 const production = process.env.NODE_ENV === 'production';
@@ -24,6 +24,22 @@ export const pool = new Pool({
   max: 10,
   connectionTimeoutMillis: 5000,
 });
+// On Cloudflare Workers a socket can't outlive the request that opened it, so each
+// request opens one connection through Hyperdrive, which keeps the real pool.
+let connect = () => pool.connect();
+let perRequest = false;
+export function connectEachRequest(connectionString: string) {
+  if (perRequest) return;
+  perRequest = true;
+  connect = async () => {
+    const client = new Client({ connectionString });
+    await client.connect();
+    return Object.assign(client, {
+      release: () => void client.end().catch(() => undefined),
+    }) as unknown as PoolClient;
+  };
+}
+export const databaseConfigured = () => perRequest || Boolean(connectionString);
 export type Identity = {
   id: string;
   email: string;
@@ -36,7 +52,7 @@ export async function transaction<T>(
   identity: Identity,
   fn: (db: PoolClient) => Promise<T>,
 ) {
-  const db = await pool.connect();
+  const db = await connect();
   try {
     await db.query('begin');
     await db.query('set local role takaflow_' + role);

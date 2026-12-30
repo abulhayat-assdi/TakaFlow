@@ -4,7 +4,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import { createClient } from '@supabase/supabase-js';
 import { app as health } from './app';
-import { transaction, type Identity } from './db';
+import { databaseConfigured, transaction, type Identity } from './db';
 import { ApiError, command, commit } from './ledger';
 import {
   day,
@@ -396,9 +396,9 @@ export function createRuntime(
 export function configuredRuntime() {
   const url = process.env.SUPABASE_URL;
   const publicKey = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !publicKey || !process.env.DATABASE_URL)
+  if (!url || !publicKey || !databaseConfigured())
     throw new Error(
-      'Configure SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and DATABASE_URL',
+      'Configure SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY and the database',
     );
   if (process.env.NODE_ENV === 'production') {
     const site = process.env.PUBLIC_APP_URL;

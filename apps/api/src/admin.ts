@@ -1,7 +1,7 @@
-import sharp from 'sharp';
 import { createHmac } from 'node:crypto';
 import type { PoolClient } from 'pg';
 import { z } from 'zod';
+import { encodeLogo } from './logo';
 import { label, ApiError } from './ledger';
 const reason = z.string().trim().min(8).max(500);
 const catalog = {
@@ -278,20 +278,11 @@ export async function adminMutate(
         let bytes: Buffer | null = null;
         if (input.logo) {
           try {
-            const image = sharp(
-              Buffer.from(input.logo.split(',')[1] ?? '', 'base64'),
-              { limitInputPixels: 4_000_000, failOn: 'error' },
+            bytes = Buffer.from(
+              await encodeLogo(
+                Buffer.from(input.logo.split(',')[1] ?? '', 'base64'),
+              ),
             );
-            if (
-              !['png', 'jpeg', 'webp'].includes(
-                (await image.metadata()).format ?? '',
-              )
-            )
-              throw new Error();
-            bytes = await image
-              .resize(128, 128, { fit: 'inside', withoutEnlargement: true })
-              .webp({ quality: 75 })
-              .toBuffer();
             if (bytes.length > 25600) throw new Error();
           } catch {
             throw new ApiError('INVALID_FIELDS');

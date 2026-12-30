@@ -1,0 +1,39 @@
+// Cloudflare Workers deployment. Static files come from the web build; only the API,
+// billing callbacks and health checks run as code. Secrets are set in Cloudflare,
+// never here: PROMO_SECRET and, when enabled, the SSLCOMMERZ and AI values.
+// See docs/CLOUDFLARE.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "takaflow",
+  "main": "apps/api/src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Runs the API close to the database, so each request's several queries stay fast.
+  "placement": { "mode": "smart" },
+  "alias": { "sharp": "./apps/api/src/no-sharp.ts" },
+  "assets": {
+    "directory": "./apps/web/dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/billing/*", "/health/*"],
+  },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      // Replace with the id of the Hyperdrive configuration that points at Supabase.
+      "id": "00000000000000000000000000000000",
+      "localConnectionString": "postgresql://takaflow_runtime:local@127.0.0.1:5499/postgres",
+    },
+  ],
+  "vars": {
+    "NODE_ENV": "production",
+    "PUBLIC_APP_URL": "https://takaflow.info-amarghor.workers.dev",
+    "PUBLIC_API_URL": "https://takaflow.info-amarghor.workers.dev",
+    "ALLOWED_ORIGINS": "https://takaflow.info-amarghor.workers.dev",
+    "SUPABASE_URL": "https://hoiikaeybpdyinmcfgnw.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_db1r2c0TrsgT7UUluZIwyQ_zzl4_CSd",
+    "AUTH_RECOVERY_URL": "https://takaflow.info-amarghor.workers.dev/",
+  },
+}

@@ -30,7 +30,8 @@
     "local:owner": "bash scripts/local-owner.sh",
     "test:local-auth": "node scripts/test-local-auth.mjs",
     "privacy:erase": "node --env-file-if-exists=.env --import tsx scripts/erase-account.ts",
-    "test:release": "bash scripts/test-release.sh"
+    "test:release": "bash scripts/test-release.sh",
+    "deploy:cloudflare": "npm run build:live && wrangler deploy"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
@@ -66,6 +67,7 @@
     "tsx": "^4.23.15",
     "typescript": "^5.9.0",
     "vite": "^7.3.0",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "wrangler": "^4.177.0"
   }
 }

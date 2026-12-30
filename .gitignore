@@ -9,3 +9,7 @@ test-results/
 *.keystore
 *.jks
 .DS_Store
+.dev.vars
+.wrangler/
+!apps/web/.env.production
+.tmp-cf/

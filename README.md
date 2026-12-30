@@ -5,7 +5,7 @@ English is the default UI language; Bengali is a first-class, one-click alternat
 
 ## Deploy
 
-Use the [Coolify deployment runbook](docs/DEPLOYMENT_RUNBOOK.md) to deploy the web
+Use [the Cloudflare guide](docs/CLOUDFLARE.md) to run TakaFlow on Cloudflare Workers, or the [Coolify deployment runbook](docs/DEPLOYMENT_RUNBOOK.md) to deploy the web
 and API containers from Git with a dedicated Supabase project. The [environment template](.env.example)
 lists the resource variables. The deployment smoke test runs with `npm run test:release`.
 

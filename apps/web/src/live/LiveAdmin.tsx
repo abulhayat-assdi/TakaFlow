@@ -1,3 +1,4 @@
+import { readLogo } from '../logo';
 import { useEffect, useRef, useState } from 'react';
 import {
   BadgePercent,
@@ -133,11 +134,13 @@ function ProviderLogoField({
   const [removed, setRemoved] = useState(false);
   useEffect(() => {
     if (!file || !validLogo(file)) return;
-    const reader = new FileReader();
-    reader.onload = () => setPreview(String(reader.result));
-    reader.readAsDataURL(file);
+    let current = true;
+    readLogo(file).then(
+      (logo) => current && setPreview(logo),
+      () => current && setPreview(''),
+    );
     return () => {
-      if (reader.readyState === FileReader.LOADING) reader.abort();
+      current = false;
     };
   }, [file]);
   return (
@@ -278,14 +281,7 @@ export function LiveAdmin({
     const file = f.get('logo');
     if (!(file instanceof File) || !file.size) return {};
     if (!validLogo(file)) throw new Error('INVALID_FIELDS');
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    return {
-      logo:
-        'data:' +
-        file.type +
-        ';base64,' +
-        btoa(Array.from(bytes, (x) => String.fromCharCode(x)).join('')),
-    };
+    return { logo: await readLogo(file) };
   }
   const catalogRows =
     current === 'providers'
