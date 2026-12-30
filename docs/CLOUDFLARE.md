@@ -36,7 +36,7 @@ here changes it.
    SSLCOMMERZ or the three AI values only when enabling those features.
 
 Public values live in `wrangler.jsonc` (`vars`) and `apps/web/.env.production`.
-If the Worker's address is not `https://takaflow.info-amarghor.workers.dev`, change it in
+If the Worker's address is not `https://takaflow.mohammadabulhayatt.workers.dev`, change it in
 `vars` and push.
 
 ## 3. Supabase Auth

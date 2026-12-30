@@ -23,17 +23,17 @@
     {
       "binding": "HYPERDRIVE",
       // Replace with the id of the Hyperdrive configuration that points at Supabase.
-      "id": "00000000000000000000000000000000",
+      "id": "e89e11255a15419395bfa40e972231ed",
       "localConnectionString": "postgresql://takaflow_runtime:local@127.0.0.1:5499/postgres",
     },
   ],
   "vars": {
     "NODE_ENV": "production",
-    "PUBLIC_APP_URL": "https://takaflow.info-amarghor.workers.dev",
-    "PUBLIC_API_URL": "https://takaflow.info-amarghor.workers.dev",
-    "ALLOWED_ORIGINS": "https://takaflow.info-amarghor.workers.dev",
+    "PUBLIC_APP_URL": "https://takaflow.mohammadabulhayatt.workers.dev",
+    "PUBLIC_API_URL": "https://takaflow.mohammadabulhayatt.workers.dev",
+    "ALLOWED_ORIGINS": "https://takaflow.mohammadabulhayatt.workers.dev",
     "SUPABASE_URL": "https://pgvwokgihfufsrzgbfll.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_QaG8L54azRDzSEXtz5shwg_F4ZU8bJb",
-    "AUTH_RECOVERY_URL": "https://takaflow.info-amarghor.workers.dev/",
+    "AUTH_RECOVERY_URL": "https://takaflow.mohammadabulhayatt.workers.dev/",
   },
 }
