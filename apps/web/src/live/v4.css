@@ -1,0 +1,1914 @@
+/* TakaFlow v4 — "Plum & Marigold".
+   Loaded last. One bold surface (the plum balance card with a kantha-stitch
+   pattern), quiet white cards around it, colour used for meaning:
+   jade = money in, coral = money out or over budget, marigold = attention. */
+
+.live-root {
+  --bg: #f4f2f7;
+  --card: #ffffff;
+  --ink: #1d1426;
+  --ink-2: #4f4459;
+  --ink-3: #7b7186;
+  --hair: #ebe6f0;
+  --line: #e2dbe8;
+  --track: #efeaf3;
+  --plum-950: #170b21;
+  --plum-900: #22102f;
+  --plum: #3a1d47;
+  --plum-700: #4d2860;
+  --plum-500: #7a4f93;
+  --plum-soft: #f1ebf5;
+  --marigold: #f2a93b;
+  --marigold-soft: #fdf1dc;
+  --jade: #16946a;
+  --jade-soft: #e3f4ec;
+  --coral: #e0533f;
+  --coral-soft: #fde9e5;
+  --sky: #2f7de1;
+  --sky-soft: #e6f0fd;
+  --c1: #3a1d47;
+  --c2: #f2a93b;
+  --c3: #16946a;
+  --c4: #2f7de1;
+  --c5: #e0533f;
+  --c6: #b48ad0;
+  --shadow-sm: 0 1px 2px rgba(34, 16, 47, 0.06);
+  --shadow: 0 1px 2px rgba(34, 16, 47, 0.05), 0 8px 24px rgba(34, 16, 47, 0.06);
+  --shadow-lg: 0 18px 40px rgba(34, 16, 47, 0.18);
+  background: var(--bg);
+  color: var(--ink);
+}
+.live-root:not(.live-anonymous) {
+  background: var(--bg);
+}
+.live-root .tf-amount,
+.live-root :is(.tf-balance-value, .tf-row-amount, .tf-wallet-amount) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ───────────── Shell ───────────── */
+.live-root main:has(.live-workspace) {
+  max-width: none;
+  padding: 0;
+}
+@media (min-width: 768px) {
+  .live-root .live-workspace.tf-app {
+    grid-template-columns: 248px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 0 36px;
+    min-height: 100dvh;
+    padding-right: clamp(20px, 3vw, 44px);
+  }
+  .live-root .live-workspace .tf-rail {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0 28px 28px 0;
+    padding: 26px 16px 22px;
+    background:
+      radial-gradient(120% 60% at 0% 0%, rgba(242, 169, 59, 0.14), transparent 60%),
+      linear-gradient(180deg, var(--plum) 0%, var(--plum-900) 100%);
+    box-shadow: none;
+    overflow-y: auto;
+    gap: 3px;
+  }
+  .live-root .tf-rail .tf-brand {
+    color: #fff;
+    padding: 0 12px 26px;
+    font-size: 20px;
+    letter-spacing: 0.01em;
+  }
+  .live-root .tf-rail .tf-brand span {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--marigold);
+    color: var(--plum);
+    font-size: 20px;
+  }
+  .live-root .tf-rail button {
+    color: rgba(255, 255, 255, 0.72);
+    border-radius: 14px;
+    padding: 10px 14px;
+    min-height: 44px;
+    font-size: 14.5px;
+  }
+  .live-root .tf-rail button:hover:enabled {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+  }
+  .live-root .tf-rail button[aria-current='page'],
+  .live-root .tf-rail button[aria-current='page']:hover:enabled {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 var(--marigold);
+  }
+  .live-root .tf-rail button[aria-current='page'] svg {
+    color: var(--marigold);
+  }
+  .live-root .tf-rail button.danger {
+    margin-top: auto;
+    color: #ffb4a8;
+  }
+  .live-root .tf-rail button.danger:hover:enabled {
+    background: rgba(224, 83, 63, 0.16);
+  }
+  .live-root .live-workspace .live-mobile-header.tf-top {
+    grid-column: 2;
+    padding: 26px 0 8px;
+    margin: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+  .live-root .live-workspace .tf-content {
+    grid-column: 2;
+    padding: 10px 0 48px;
+    max-width: 1320px;
+    width: 100%;
+  }
+}
+
+/* Top bar */
+.live-root .tf-avatar {
+  background: linear-gradient(135deg, var(--marigold), #f7c66f);
+  color: var(--plum);
+  box-shadow: var(--shadow-sm);
+}
+.live-root .tf-hello h1 {
+  font-size: 19px;
+  font-weight: 700;
+}
+.live-root .tf-hello h1 small {
+  font-size: 13px;
+}
+.live-root button.tf-icon-button,
+.live-root button.tf-lang {
+  background: var(--card);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow-sm);
+}
+.live-root .tf-title span {
+  font-size: 18px;
+}
+.live-root .live-content h1.live-customer-title {
+  font-size: 28px;
+  letter-spacing: -0.01em;
+  margin: 6px 0 20px;
+}
+@media (min-width: 768px) {
+  .live-root .tf-title .tf-icon-button {
+    display: none;
+  }
+  .live-root .tf-title span {
+    font-size: 14px;
+    color: var(--ink-3);
+    font-weight: 400;
+  }
+}
+
+/* Ask bar */
+.live-root button.tf-ask {
+  background: var(--card);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow);
+  border-radius: 18px;
+  padding: 10px 10px 10px 20px;
+  margin: 0 0 22px;
+}
+.live-root button.tf-ask span {
+  color: var(--ink-2);
+}
+.live-root button.tf-ask b {
+  color: var(--ink-3);
+  font-weight: 400;
+}
+.live-root button.tf-ask i {
+  background: linear-gradient(135deg, var(--plum-700), var(--plum));
+  box-shadow: 0 6px 16px rgba(58, 29, 71, 0.3);
+}
+
+/* ───────────── Surfaces & controls (every screen) ───────────── */
+.live-root .live-content :is(.panel, .saas-form, .tf-card) {
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+}
+.live-root .live-content .saas-form.panel {
+  padding: 22px;
+  gap: 16px;
+}
+.live-root .live-content h2 {
+  font-size: 18px;
+  letter-spacing: -0.005em;
+}
+.live-root .live-content label,
+.live-root .live-content .field > span,
+.live-root .live-content legend {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.live-root .live-content :is(input:not([type='radio'], [type='checkbox']), select, textarea) {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #fbfafd;
+  color: var(--ink);
+  font-size: 15.5px;
+  padding: 10px 14px;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    box-shadow 0.15s;
+}
+.live-root .live-content :is(input:not([type='radio'], [type='checkbox']), select, textarea):focus {
+  outline: none;
+  border-color: var(--plum-500);
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(122, 79, 147, 0.14);
+}
+.live-root .live-content textarea {
+  min-height: 120px;
+}
+.live-root .live-content button {
+  min-height: 44px;
+  border-radius: 14px;
+  font-weight: 600;
+}
+.live-root .live-content button.primary,
+.live-root .live-content .saas-form > button:not(.auth-link) {
+  min-height: 50px;
+  padding: 0 26px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, var(--plum-700), var(--plum));
+  border: 0;
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(58, 29, 71, 0.22);
+}
+.live-root .live-content .saas-form > button:not(.auth-link):hover:enabled,
+.live-root .live-content button.primary:hover:enabled {
+  background: linear-gradient(135deg, var(--plum), var(--plum-900));
+}
+.live-root .live-content .saas-form > button.secondary {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: none;
+  min-height: 42px;
+}
+
+/* Segmented choices: tabs inside a page, kinds, providers */
+.live-root .live-content > .actions:first-child,
+.live-root .live-content .live-choice-bar,
+.live-root .tf-segment {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 16px;
+  background: #ebe6f0;
+  margin-bottom: 18px;
+}
+.live-root .live-content > .actions:first-child button,
+.live-root .live-content .live-choice-bar button,
+.live-root .tf-segment button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink-2);
+  font-weight: 600;
+  padding: 0 16px;
+  box-shadow: none;
+}
+.live-root .live-content > .actions:first-child button[aria-pressed='true'],
+.live-root .live-content .live-choice-bar button[aria-pressed='true'],
+.live-root .tf-segment button[aria-pressed='true'] {
+  background: var(--card);
+  color: var(--plum);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Empty states */
+.live-root .tf-empty-state {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 28px 20px;
+  border: 1.5px dashed var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, var(--plum-soft), transparent 70%),
+    var(--card);
+}
+.live-root .tf-empty-state strong {
+  font-size: 16px;
+}
+.live-root .tf-empty-state p {
+  margin: 0 0 8px;
+  max-width: 34ch;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.live-root .tf-empty-art {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--marigold-soft), #fff);
+  color: var(--plum);
+  border: 1px solid #f6dfb6;
+  margin-bottom: 6px;
+}
+.live-root .tf-empty,
+.live-root .live-empty,
+.live-root .tf-muted {
+  color: var(--ink-3);
+}
+.live-root p.tf-empty {
+  padding: 26px 18px;
+  border: 1.5px dashed var(--line);
+  border-radius: 20px;
+  text-align: center;
+  background: var(--card);
+}
+
+/* ───────────── Home ───────────── */
+.live-root .tf-home {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.live-root .tf-home-main,
+.live-root .tf-home-side {
+  display: grid;
+  gap: 22px;
+  align-content: start;
+  min-width: 0;
+}
+@media (min-width: 1180px) {
+  .live-root .tf-home {
+    grid-template-columns: minmax(0, 1fr) 360px;
+    align-items: start;
+  }
+  .live-root .tf-home-side {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+/* The balance card: the one loud surface. */
+.live-root .tf-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 28px;
+  padding: 26px 28px 24px;
+  color: #fff;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(242, 169, 59, 0.32), transparent 55%),
+    radial-gradient(70% 90% at 0% 100%, rgba(122, 79, 147, 0.55), transparent 60%),
+    linear-gradient(135deg, var(--plum-700) 0%, var(--plum) 45%, var(--plum-900) 100%);
+  box-shadow: var(--shadow-lg);
+}
+/* Kantha running stitch: dashed rings, like a nakshi quilt's border. */
+.live-root .tf-hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -120px;
+  top: -140px;
+  width: 420px;
+  height: 420px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 0 0 34px rgba(255, 255, 255, 0.025),
+    0 0 0 36px rgba(255, 255, 255, 0.08);
+  outline: 2px dashed rgba(242, 169, 59, 0.28);
+  outline-offset: 44px;
+}
+.live-root .tf-hero::after {
+  content: '৳';
+  position: absolute;
+  z-index: -1;
+  right: 34px;
+  bottom: -38px;
+  font-size: 210px;
+  line-height: 1;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.05);
+}
+.live-root .tf-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.live-root .tf-hero .tf-balance-label {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+}
+.live-root .tf-hero button.tf-balance-toggle {
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #fff;
+  box-shadow: none;
+}
+.live-root .tf-hero .tf-balance-value {
+  display: block;
+  margin: 4px 0 22px;
+  font-size: clamp(38px, 5.4vw, 56px);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.live-root .tf-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, 1.4fr);
+  gap: 10px;
+}
+.live-root .tf-hero-stats > div {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(6px);
+  min-width: 0;
+}
+.live-root .tf-hero-stats span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 12.5px;
+}
+.live-root .tf-hero-stats > div:first-child span svg {
+  color: #7fe0b6;
+}
+.live-root .tf-hero-stats > div:nth-child(2) span svg {
+  color: #ffb4a8;
+}
+.live-root .tf-hero-stats strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 19px;
+  color: #fff;
+}
+.live-root .tf-hero-week {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tf-columns {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+.tf-column {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+.tf-column span {
+  width: 100%;
+  max-width: 18px;
+  border-radius: 6px 6px 3px 3px;
+  background: rgba(255, 255, 255, 0.32);
+}
+.tf-column[data-last='true'] span {
+  background: var(--marigold);
+}
+.tf-column small {
+  font-size: 10px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.6);
+}
+@media (max-width: 640px) {
+  .live-root .tf-hero {
+    padding: 22px 20px 20px;
+    border-radius: 26px;
+  }
+  .live-root .tf-hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .live-root .tf-hero-week {
+    grid-column: 1 / -1;
+  }
+  .live-root .tf-hero::before {
+    right: -200px;
+    top: -200px;
+  }
+}
+
+/* Quick actions: four coloured tiles */
+.live-root nav.tf-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.live-root nav.tf-actions button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 0;
+  padding: 14px 6px 12px;
+  border-radius: 20px;
+  background: var(--card);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.live-root nav.tf-actions button span {
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: var(--tone-soft);
+  color: var(--tone);
+  box-shadow: none;
+}
+.live-root nav.tf-actions button[data-kind='expense'] {
+  --tone: var(--coral);
+  --tone-soft: var(--coral-soft);
+}
+.live-root nav.tf-actions button[data-kind='income'] {
+  --tone: var(--jade);
+  --tone-soft: var(--jade-soft);
+}
+.live-root nav.tf-actions button[data-kind='transfer'] {
+  --tone: var(--sky);
+  --tone-soft: var(--sky-soft);
+}
+.live-root nav.tf-actions button[data-kind='debts'] {
+  --tone: #b26b00;
+  --tone-soft: var(--marigold-soft);
+}
+.live-root nav.tf-actions button:hover:enabled {
+  border-color: var(--line);
+  transform: translateY(-1px);
+}
+@media (min-width: 900px) {
+  .live-root nav.tf-actions button {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding: 12px 14px;
+    font-size: 14.5px;
+  }
+}
+
+/* Get started */
+.live-root .tf-start {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: 22px;
+  align-items: center;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background:
+    radial-gradient(80% 120% at 0% 0%, var(--marigold-soft), transparent 70%),
+    var(--card);
+  border: 1px solid #f3e1c0;
+  box-shadow: var(--shadow);
+}
+.live-root .tf-start h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+.live-root .tf-start p {
+  margin: 0;
+  color: var(--ink-2);
+}
+.live-root .tf-start ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.live-root .tf-start li button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+  min-height: 52px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--hair);
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+.live-root .tf-start li button > span {
+  flex: 1;
+}
+.live-root .tf-start li button > svg:first-child {
+  color: var(--line);
+  flex: none;
+}
+.live-root .tf-start li[data-done='true'] button {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--line);
+}
+.live-root .tf-start li[data-done='true'] button > svg:first-child {
+  color: var(--jade);
+}
+@media (max-width: 860px) {
+  .live-root .tf-start {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+/* Section heads */
+.live-root .tf-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.live-root .tf-section-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+.live-root .tf-section-head button {
+  min-height: 0;
+  padding: 4px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--plum-500);
+  font-weight: 600;
+  font-size: 13.5px;
+  box-shadow: none;
+}
+.live-root .tf-section-head button:hover:enabled {
+  background: var(--plum-soft);
+  color: var(--plum);
+}
+.live-root .tf-section {
+  margin: 0;
+}
+
+/* Wallet cards: each wears its provider's colour */
+.live-root .tf-wallets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+.live-root .tf-wallets .tf-wallet,
+.live-root .wallet-grid .tf-wallet {
+  --w1: #1f9d6b;
+  --w2: #11734d;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 150px;
+  padding: 16px 18px;
+  border-radius: 22px;
+  border: 0;
+  text-align: start;
+  color: #fff;
+  white-space: normal;
+  background: linear-gradient(140deg, var(--w1), var(--w2));
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--w2) 30%, transparent);
+}
+.live-root .tf-wallet::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -46px;
+  bottom: -60px;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.22);
+  box-shadow: 0 0 0 22px rgba(255, 255, 255, 0.05);
+}
+.live-root .tf-wallet[data-tone='bkash'] {
+  --w1: #e8247c;
+  --w2: #b3125c;
+}
+.live-root .tf-wallet[data-tone='nagad'] {
+  --w1: #f7941d;
+  --w2: #d5401f;
+}
+.live-root .tf-wallet[data-tone='rocket'] {
+  --w1: #8c3494;
+  --w2: #5d1f66;
+}
+.live-root .tf-wallet[data-tone='upay'] {
+  --w1: #ffd200;
+  --w2: #e2a400;
+  color: #1d1426;
+}
+.live-root .tf-wallet[data-tone='dbbl'] {
+  --w1: #1b6aa8;
+  --w2: #0c3f72;
+}
+.live-root .tf-wallet[data-tone='bank'] {
+  --w1: #34407a;
+  --w2: #1c2350;
+}
+.live-root .tf-wallet[data-tone='mobile'] {
+  --w1: #7a4f93;
+  --w2: #4d2860;
+}
+.live-root .tf-wallet-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: auto;
+  padding-bottom: 14px;
+}
+.live-root .tf-wallet .tf-logo {
+  background: #fff;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.live-root .tf-wallet .tf-logo[data-tone='bkash'] {
+  background: #e2136e;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+.live-root .tf-wallet :is(.tf-wallet-name, .tf-wallet-amount, small) {
+  color: inherit;
+  margin: 0;
+  text-align: start;
+}
+.live-root .tf-wallet .tf-logo[data-tone='cash'] {
+  color: var(--jade);
+}
+.live-root .tf-wallet .tf-logo[data-tone='bank'],
+.live-root .tf-wallet .tf-logo[data-tone='mobile'] {
+  color: var(--plum);
+}
+.live-root .tf-wallet .wallet-suffix {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  opacity: 0.85;
+}
+.live-root .tf-wallet .tf-wallet-name {
+  font-size: 14px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+.live-root .tf-wallet .tf-wallet-provider {
+  font-size: 12px;
+  opacity: 0.7;
+  margin-top: -2px;
+}
+.live-root .tf-wallet .tf-wallet-amount {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.live-root button.tf-wallet:hover:enabled {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px color-mix(in srgb, var(--w2) 36%, transparent);
+}
+.live-root button.tf-wallet-add {
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 22px;
+  border: 2px dashed var(--line);
+  background: transparent;
+  color: var(--plum-500);
+  font-weight: 600;
+  box-shadow: none;
+}
+.live-root button.tf-wallet-add > span:first-child {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: var(--plum-soft);
+  color: var(--plum);
+}
+.live-root button.tf-wallet-add:hover:enabled {
+  border-color: var(--plum-500);
+  background: var(--card);
+}
+
+/* Lists of entries */
+.live-root .tf-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  border-radius: 22px;
+  background: var(--card);
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow);
+}
+.live-root .tf-card .tf-list,
+.live-root .tf-list.tf-list-plain {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.live-root .tf-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 12px;
+  border-radius: 16px;
+  border: 0;
+  border-bottom: 0;
+  background: transparent;
+  width: 100%;
+  text-align: start;
+  min-height: 0;
+  box-shadow: none;
+}
+.live-root .tf-list > .tf-row + .tf-row {
+  border-top: 1px solid var(--hair);
+  border-radius: 0;
+}
+.live-root button.tf-row:hover:enabled {
+  background: #faf8fc;
+}
+.live-root .tf-row-text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.live-root .tf-row-text strong {
+  font-size: 15px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-root .tf-row-text small {
+  color: var(--ink-3);
+  font-size: 12.5px;
+}
+.live-root .tf-row-amount {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.live-root .tf-row-amount[data-positive='true'] {
+  color: var(--jade);
+}
+.live-root .tf-topic {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+}
+
+/* Side cards */
+.live-root .tf-card {
+  padding: 20px;
+}
+.live-root .tf-spend-chart {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 14px;
+}
+.tf-donut {
+  position: relative;
+  margin: 0;
+  flex: none;
+}
+.tf-donut svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.tf-donut figcaption {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.2;
+}
+.tf-donut figcaption small {
+  font-size: 11.5px;
+  color: var(--ink-3);
+}
+.tf-donut figcaption strong {
+  font-size: 17px;
+  font-weight: 700;
+}
+.live-root .tf-saved {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--jade-soft);
+}
+.live-root .tf-saved span {
+  font-size: 12.5px;
+  color: #0f6b4b;
+}
+.live-root .tf-saved strong {
+  color: var(--jade);
+  font-size: 18px;
+}
+.live-root ul.tf-spend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  display: grid;
+  gap: 2px;
+}
+.live-root ul.tf-spend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 2px;
+  border: 0;
+}
+.live-root ul.tf-spend li + li {
+  border-top: 1px solid var(--hair);
+}
+.live-root ul.tf-spend li i {
+  width: 10px;
+  height: 10px;
+  border-radius: 4px;
+  flex: none;
+}
+.live-root ul.tf-spend li > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-root ul.tf-spend li strong {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-weight: 700;
+}
+.live-root ul.tf-spend li strong small {
+  min-width: 36px;
+  text-align: end;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-size: 12px;
+}
+.live-root .tf-budget-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.live-root .tf-budget-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+.live-root .tf-budget-row + .tf-budget-row {
+  border-top: 1px solid var(--hair);
+}
+.live-root .tf-budget-row .tf-donut figcaption small {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.live-root .tf-budget-row > div {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.live-root .tf-budget-row > div strong {
+  font-weight: 600;
+}
+.live-root .tf-budget-row > div small {
+  color: var(--jade);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.live-root .tf-budget-row > div small[data-over='true'] {
+  color: var(--coral);
+}
+.live-root .tf-budget-of {
+  font-weight: 700;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.live-root .tf-budget-of small {
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.live-root .tf-card .tf-empty-state {
+  border: 0;
+  padding: 10px 6px 4px;
+  background: transparent;
+}
+
+/* ───────────── Phone ───────────── */
+@media (max-width: 767px) {
+  .live-root main:has(.live-mobile-header) {
+    padding: 0 16px calc(104px + env(safe-area-inset-bottom));
+  }
+  .live-root .live-workspace .tf-top {
+    padding-bottom: 10px;
+  }
+  .live-root .tf-home,
+  .live-root .tf-home-main,
+  .live-root .tf-home-side {
+    gap: 18px;
+  }
+  .live-root nav.tf-actions {
+    gap: 8px;
+  }
+  .live-root nav.tf-actions button {
+    padding: 12px 2px 10px;
+    font-size: 12.5px;
+    border-radius: 18px;
+  }
+  .live-root nav.tf-actions button span {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .live-root .tf-wallets {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: 74%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 6px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+    scrollbar-width: none;
+  }
+  .live-root .tf-wallets > * {
+    scroll-snap-align: start;
+  }
+  .live-root .tf-wallet,
+  .live-root button.tf-wallet-add {
+    min-height: 138px;
+  }
+  .live-root .live-mobile-nav.tf-tabbar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    border-radius: 24px;
+    border: 1px solid var(--hair);
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 12px 30px rgba(34, 16, 47, 0.16);
+    padding: 6px 6px 8px;
+  }
+  .live-root .tf-tabbar .live-mobile-mic .live-mobile-nav-icon {
+    background: linear-gradient(135deg, var(--plum-700), var(--plum));
+    box-shadow: 0 10px 22px rgba(58, 29, 71, 0.35);
+  }
+  .live-root .tf-tabbar button[aria-current='page'] .live-mobile-nav-icon {
+    color: var(--plum);
+  }
+  .live-root .live-content h1.live-customer-title {
+    font-size: 24px;
+  }
+  .live-root .tf-spend-chart {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-root nav.tf-actions button:hover:enabled,
+  .live-root button.tf-wallet:hover:enabled {
+    transform: none;
+  }
+}
+
+/* ===== Inner pages (v4) ===== */
+.live-root .tf-h2 {
+  margin: 28px 0 12px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.live-root .tf-muted {
+  color: var(--ink-3);
+  font-size: 0.9rem;
+}
+.live-root .tf-muted a {
+  color: var(--plum-500);
+}
+
+/* Page summary strip (wallets) */
+.live-root .tf-page-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 18px;
+  padding: 22px 26px;
+  border-radius: 22px;
+  color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgb(242 169 59 / 0.28), transparent 55%),
+    linear-gradient(135deg, var(--plum-700), var(--plum-900));
+  box-shadow: 0 18px 40px -22px rgb(58 29 71 / 0.75);
+}
+.live-root .tf-page-summary span {
+  display: block;
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+.live-root .tf-page-summary strong {
+  display: block;
+  margin-top: 4px;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.live-root .tf-page-summary small {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 0.85rem;
+}
+
+/* Wallet page grid of cards */
+.live-root .wallet-grid.tf-wallets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 16px;
+  overflow: visible;
+  padding: 0;
+}
+.live-root .wallet-grid .tf-wallet {
+  min-height: 178px;
+}
+.live-root .tf-wallet .wallet-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  justify-content: flex-start;
+}
+.live-root .tf-wallet .wallet-card-actions form {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.live-root .tf-wallet .wallet-card-actions button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.16);
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: none;
+  backdrop-filter: blur(4px);
+}
+.live-root .tf-wallet .wallet-card-actions button:hover {
+  background: rgb(255 255 255 / 0.28);
+}
+.live-root .tf-wallet-flag {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.2);
+  font-size: 0.78rem;
+}
+
+/* Add wallet: provider tiles */
+.live-root .provider-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 8px;
+}
+.live-root .provider-fieldset legend {
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+.live-root .provider-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 10px;
+  margin: 14px 0 6px;
+}
+.live-root .provider-choice {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 16px 10px 14px;
+  border: 1.5px solid var(--hair);
+  border-radius: 18px;
+  background: #fff;
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.live-root .provider-choice:hover {
+  border-color: var(--plum-500);
+  transform: translateY(-1px);
+}
+.live-root .provider-choice input {
+  position: absolute;
+  inset: 10px auto auto 10px;
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  opacity: 0;
+}
+.live-root .provider-choice:has(input:checked) {
+  border-color: var(--plum);
+  background: var(--plum-soft);
+  color: var(--plum);
+  box-shadow: 0 0 0 3px rgb(58 29 71 / 0.12);
+}
+.live-root .provider-choice:has(input:checked)::after {
+  content: '✓';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--plum);
+  color: #fff;
+  font-size: 0.72rem;
+}
+.live-root .provider-choice:has(input:focus-visible) {
+  outline: 3px solid var(--marigold);
+  outline-offset: 2px;
+}
+
+/* Manual entry */
+.live-root .tf-intents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.live-root .tf-intents button {
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1.5px solid var(--hair);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-2);
+  font-weight: 600;
+  box-shadow: none;
+}
+.live-root .tf-intents button:hover {
+  border-color: var(--plum-500);
+}
+.live-root .tf-intents button[aria-checked='true'] {
+  border-color: transparent;
+  color: #fff;
+  background: var(--plum);
+}
+.live-root .tf-intents button[data-kind='expense'][aria-checked='true'] {
+  background: var(--coral);
+}
+.live-root .tf-intents button[data-kind='income'][aria-checked='true'] {
+  background: var(--jade);
+}
+.live-root .tf-intents button[data-kind='transfer'][aria-checked='true'] {
+  background: var(--sky);
+}
+.live-root .tf-intents button[data-kind='lend'][aria-checked='true'],
+.live-root .tf-intents button[data-kind='borrow'][aria-checked='true'] {
+  background: var(--marigold);
+  color: var(--ink);
+}
+.live-root .tf-amount-field label {
+  display: block;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--plum-soft);
+  color: var(--plum);
+  font-weight: 600;
+}
+.live-root .tf-amount-field input {
+  margin-top: 6px;
+  min-height: 64px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--ink);
+  box-shadow: none;
+}
+.live-root .tf-amount-field input:focus {
+  outline: none;
+  box-shadow: none;
+}
+.live-root .tf-amount-field label:focus-within {
+  box-shadow: 0 0 0 3px rgb(58 29 71 / 0.25);
+}
+.live-root .tf-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px 18px;
+  margin-top: 16px;
+}
+@media (min-width: 760px) {
+  .live-root .tf-grid-2 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.live-root button.tf-link,
+.live-root .tf-grid-2 button.tf-link {
+  justify-self: start;
+  align-self: start;
+  min-height: 0;
+  margin: -4px 0 10px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--plum-500);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.live-root .tf-draft-actions {
+  margin-top: 6px;
+}
+.live-root .tf-draft-actions button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+}
+
+/* Ledger */
+.live-root .tf-ledger-tools {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.live-root .tf-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border: 1.5px solid var(--hair);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink-3);
+}
+.live-root .tf-search:focus-within {
+  border-color: var(--plum-500);
+  box-shadow: 0 0 0 3px rgb(58 29 71 / 0.12);
+}
+.live-root .tf-search input {
+  flex: 1;
+  min-height: 50px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+.live-root .tf-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.live-root .tf-chips button {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--hair);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink-2);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: none;
+}
+.live-root .tf-chips button[aria-pressed='true'] {
+  border-color: var(--plum);
+  background: var(--plum);
+  color: #fff;
+}
+.live-root .tf-day h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 22px 4px 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.live-root .tf-day h2 small {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--coral);
+}
+.live-root .tf-filters {
+  margin-bottom: 8px;
+  border-radius: 16px;
+}
+.live-root .tf-filters > summary {
+  cursor: pointer;
+  color: var(--plum-500);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Two column page layout */
+.live-root .tf-split {
+  display: grid;
+  gap: 22px;
+  align-items: start;
+}
+@media (min-width: 1100px) {
+  .live-root .tf-split {
+    grid-template-columns: minmax(0, 1fr) 360px;
+  }
+  .live-root .tf-split-side {
+    position: sticky;
+    top: 24px;
+  }
+}
+.live-root .tf-split-side {
+  padding: 4px 22px 22px;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.live-root .tf-split-side > .tf-h2 {
+  margin-top: 20px;
+}
+.live-root .tf-split-side form {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.live-root .tf-split-main > .tf-h2:first-child {
+  margin-top: 0;
+}
+
+/* Budgets page */
+.live-root .tf-budget-page {
+  padding: 8px 22px;
+}
+.live-root .tf-budget-page li {
+  padding: 16px 0;
+}
+
+/* Goals */
+.live-root .tf-goal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.live-root .tf-goal {
+  padding: 20px 22px;
+}
+.live-root .tf-goal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.live-root .tf-goal-top h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.live-root .tf-goal-top span {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--jade-soft);
+  color: var(--jade);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.live-root .tf-goal p {
+  margin: 10px 0 4px;
+  color: var(--ink-3);
+}
+.live-root .tf-goal p strong {
+  color: var(--ink);
+}
+.live-root .tf-goal form {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.live-root .tf-goal form label {
+  flex: 1;
+  margin: 0;
+}
+.live-root .tf-progress {
+  display: block;
+  height: 10px;
+  margin-top: 14px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.live-root .tf-progress i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--jade), #2fc28f);
+}
+
+/* Reports */
+.live-root .tf-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.live-root .tf-kpi {
+  position: relative;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 10px 30px -18px rgb(29 20 38 / 0.25);
+  overflow: hidden;
+}
+.live-root .tf-kpi::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 5px;
+  background: var(--plum);
+}
+.live-root .tf-kpi[data-kind='income']::before {
+  background: var(--jade);
+}
+.live-root .tf-kpi[data-kind='expense']::before {
+  background: var(--coral);
+}
+.live-root .tf-kpi[data-kind='net'] {
+  color: #fff;
+  background: linear-gradient(135deg, var(--plum-700), var(--plum-900));
+}
+.live-root .tf-kpi[data-kind='net']::before {
+  background: var(--marigold);
+}
+.live-root .tf-kpi span {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--ink-3);
+}
+.live-root .tf-kpi[data-kind='net'] span {
+  color: rgb(255 255 255 / 0.72);
+}
+.live-root .tf-kpi strong {
+  display: block;
+  margin-top: 6px;
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  font-weight: 800;
+}
+.live-root .tf-report-break {
+  padding: 18px 22px 22px;
+}
+.live-root .tf-report-chart {
+  display: grid;
+  gap: 22px;
+  align-items: center;
+}
+@media (min-width: 860px) {
+  .live-root .tf-report-chart {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+}
+.live-root .tf-report-chart > :first-child {
+  justify-self: center;
+}
+.live-root .tf-report-chart .tf-list {
+  margin: 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.live-root .tf-break {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.live-root .tf-break-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.live-root .tf-break-top span {
+  font-weight: 700;
+}
+.live-root .tf-break-top small {
+  margin-left: 8px;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.live-root .tf-break .tf-progress {
+  height: 8px;
+  margin-top: 8px;
+}
+.live-root .tf-report-actions {
+  margin-top: 18px;
+}
+@media (max-width: 640px) {
+  .live-root .tf-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .live-root .tf-kpi[data-kind='net'] {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Categories */
+.live-root .tf-catalog {
+  display: grid;
+  gap: 8px 28px;
+}
+@media (min-width: 1000px) {
+  .live-root .tf-catalog {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.live-root .tf-tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.live-root .tf-tags li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 8px 22px -16px rgb(29 20 38 / 0.3);
+}
+.live-root .tf-tags li > :first-child {
+  grid-row: 1 / 3;
+}
+.live-root .tf-tags li span {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.live-root .tf-tags li small {
+  color: var(--ink-3);
+  font-size: 0.78rem;
+}
+.live-root .tf-tags li[data-kind='income'] small {
+  color: var(--jade);
+}
+.live-root .tf-tags li[data-kind='expense'] small {
+  color: var(--coral);
+}
+
+/* Settings */
+.live-root .tf-profile {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+}
+.live-root .tf-profile strong {
+  display: block;
+  font-size: 1.2rem;
+}
+.live-root .tf-profile small {
+  display: block;
+  color: var(--ink-3);
+}
+.live-root .tf-avatar.tf-avatar-lg {
+  width: 64px;
+  height: 64px;
+  font-size: 1.4rem;
+}
+.live-root .tf-danger-zone {
+  border: 1.5px solid var(--coral-soft);
+}
+.live-root .tf-danger-zone > .tf-h2 {
+  color: var(--coral);
+}
+
+/* Badges */
+.live-root .tf-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--marigold-soft);
+  color: #8a5a10;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.live-root .tf-badge[data-done='true'] {
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+/* My plan */
+.live-root .tf-plan {
+  position: relative;
+  margin-bottom: 18px;
+  padding: 26px 28px;
+  border-radius: 24px;
+  color: #fff;
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgb(242 169 59 / 0.35), transparent 60%),
+    linear-gradient(135deg, var(--plum-700), var(--plum-900));
+  overflow: hidden;
+}
+.live-root .tf-plan h2 {
+  margin: 12px 0 6px;
+  font-size: 1.5rem;
+  color: #fff;
+}
+.live-root .tf-plan p {
+  margin: 0;
+  max-width: 46ch;
+  color: rgb(255 255 255 / 0.8);
+}
+.live-root .tf-plan-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--marigold);
+  color: var(--ink);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+.live-root .tf-plan-price {
+  display: block;
+  margin-top: 16px;
+  font-size: 2rem;
+  font-weight: 800;
+}
+.live-root .tf-plan-price small {
+  margin-left: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+/* Notifications list */
+.live-root .tf-notes li {
+  padding: 14px 18px;
+}
+
+/* ===== Fixes after first review ===== */
+@media (min-width: 768px) {
+  .live-root .live-workspace.tf-app {
+    background: linear-gradient(90deg, var(--plum-900) 0 248px, transparent 248px);
+  }
+  .live-root .live-workspace .tf-rail {
+    border-radius: 0;
+  }
+}
+.live-root .live-content .tf-page-summary small,
+.live-root .live-content .tf-page-summary span {
+  color: #fff;
+}
+.live-root .live-content .tf-amount-field label input {
+  min-height: 60px;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+.live-root .live-content .tf-amount-field label input:focus {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.live-root .live-content .tf-grid-2 {
+  grid-auto-flow: row dense;
+}
+@media (min-width: 760px) {
+  .live-root .live-content .tf-grid-2 > button.tf-link {
+    grid-column: 2;
+  }
+}
+.live-root .live-content label.tf-search {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.live-root .live-content label.tf-search input,
+.live-root .live-content label.tf-search input:focus {
+  min-height: 50px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.live-root .live-content :is(.tf-split-side, .tf-goal, .tf-wallet) .saas-form {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+.live-root .live-content .tf-kpi.tf-report-total {
+  text-align: left;
+  padding: 18px 20px;
+}
+.live-root .live-content .tf-kpi.tf-report-total strong {
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  letter-spacing: 0;
+}
+.live-root .live-content .tf-plan-price small {
+  color: rgb(255 255 255 / 0.75);
+  opacity: 1;
+}
+.live-root .live-content .tf-danger-zone .saas-form > button:not(.auth-link) {
+  background: var(--coral);
+  box-shadow: none;
+}
+.live-root .live-content .tf-amount-field label input::placeholder {
+  color: rgb(58 29 71 / 0.25);
+}
+@media (max-width: 767px) {
+  .live-root .tf-wallets {
+    scroll-padding-inline: 16px;
+  }
+  .live-root .wallet-grid.tf-wallets {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+    grid-auto-columns: auto;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+}

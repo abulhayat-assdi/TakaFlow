@@ -46,6 +46,7 @@ import { Privacy } from './Privacy';
 import './live.css';
 import './customer.css';
 import './v3.css';
+import './v4.css';
 
 const tabs = [
   'overview',
@@ -188,73 +189,106 @@ function Customer({
     budgets: () => <Planning {...p} />,
     reports: () => <Reports {...p} />,
     settings: () => (
-      <>
-        <Form
-          c={c}
-          submit={(f) =>
-            send('/api/v1/workspace', {
-              type: 'profile',
-              name: value(f, 'name'),
-              locale,
-            })
-          }
-        >
-          <Input
-            name="name"
-            label={c.l('name')}
-            value={w.profile.display_name}
-          />
-          <p>{w.profile.contact_email} · BDT · Asia/Dhaka</p>
-        </Form>
-        <p>
-          <a href="/privacy">{c.b('privacy')}</a>
-        </p>
-        {w.profile.deletion_requested_at ? (
-          <Notice>{c.l('deletionPending')}</Notice>
-        ) : (
+      <div className="tf-split">
+        <div className="tf-split-main">
+          <section className="tf-card tf-profile">
+            <span className="tf-avatar tf-avatar-lg" aria-hidden="true">
+              {initials || '৳'}
+            </span>
+            <div>
+              <strong>{name}</strong>
+              <small>{w.profile.contact_email}</small>
+              <small>BDT · Asia/Dhaka</small>
+            </div>
+          </section>
+          <h2 className="tf-h2">{c.l('account')}</h2>
           <Form
             c={c}
-            button={c.l('requestDeletion')}
-            submit={() =>
+            submit={(f) =>
               send('/api/v1/workspace', {
-                type: 'deletionRequest',
-                confirm: true,
+                type: 'profile',
+                name: value(f, 'name'),
+                locale,
               })
             }
           >
-            <label className="check-row">
-              <input required type="checkbox" />
-              {c.l('deletionConfirm')}
-            </label>
+            <Input
+              name="name"
+              label={c.l('name')}
+              value={w.profile.display_name}
+            />
           </Form>
-        )}
-      </>
+          <p className="tf-muted">
+            <a href="/privacy">{c.b('privacy')}</a>
+          </p>
+        </div>
+        <aside className="tf-split-side tf-danger-zone">
+          <h2 className="tf-h2">{c.l('dangerZone')}</h2>
+          {w.profile.deletion_requested_at ? (
+            <Notice>{c.l('deletionPending')}</Notice>
+          ) : (
+            <Form
+              c={c}
+              tone="danger"
+              button={c.l('requestDeletion')}
+              submit={() =>
+                send('/api/v1/workspace', {
+                  type: 'deletionRequest',
+                  confirm: true,
+                })
+              }
+            >
+              <label className="check-row">
+                <input required type="checkbox" />
+                {c.l('deletionConfirm')}
+              </label>
+            </Form>
+          )}
+        </aside>
+      </div>
     ),
     myPlan: () => <Access token={token} c={c} locale={locale} />,
     support: () => (
-      <>
-        <Form
-          c={c}
-          submit={(f) =>
-            send('/api/v1/workspace', {
-              type: 'support',
-              name: value(f, 'name'),
-              message: value(f, 'message'),
-            })
-          }
-        >
-          <Input name="name" label={c.t('issue')} />
-          <label>
-            {c.l('message')}
-            <textarea name="message" required maxLength={1000} />
-          </label>
-        </Form>
-        {w.cases.map((item) => (
-          <p key={item.id}>
-            {item.subject} · {c.t(item.resolved ? 'resolved' : 'open')}
-          </p>
-        ))}
-      </>
+      <div className="tf-split">
+        <div className="tf-split-main">
+          <h2 className="tf-h2">{c.l('writeToUs')}</h2>
+          <Form
+            c={c}
+            submit={(f) =>
+              send('/api/v1/workspace', {
+                type: 'support',
+                name: value(f, 'name'),
+                message: value(f, 'message'),
+              })
+            }
+          >
+            <Input name="name" label={c.t('issue')} />
+            <label>
+              {c.l('message')}
+              <textarea name="message" required maxLength={1000} />
+            </label>
+          </Form>
+        </div>
+        <aside className="tf-split-side">
+          <h2 className="tf-h2">{c.l('yourCases')}</h2>
+          {w.cases.length ? (
+            <ul className="tf-list">
+              {w.cases.map((item) => (
+                <li key={item.id} className="tf-row">
+                  <div className="tf-row-text">
+                    <strong>{item.subject}</strong>
+                  </div>
+                  <span className="tf-badge" data-done={item.resolved}>
+                    {c.t(item.resolved ? 'resolved' : 'open')}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="tf-empty">{c.l('noRecords')}</p>
+          )}
+        </aside>
+      </div>
     ),
   };
   const name = w.profile.display_name.trim() || w.profile.contact_email;
@@ -395,6 +429,7 @@ function Customer({
                 )
               }
               openWallets={() => navigate('wallets')}
+              openBudgets={() => navigate('budgets')}
               start={(intent) => {
                 setEntryStart(intent === 'debts' ? 'lend' : intent);
                 navigate('manual');
@@ -507,71 +542,100 @@ function Access({
   }, [token]);
   return (
     <>
-      <h2>{c.t(expiry ? 'pro' : 'free')}</h2>
-      {expiry && (
-        <p>
-          {c.l('access')} ·{' '}
-          {new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-BD', {
-            dateStyle: 'long',
-            timeZone: 'Asia/Dhaka',
-          }).format(new Date(expiry))}
-        </p>
-      )}
+      <section className="tf-plan" data-pro={Boolean(expiry)}>
+        <span className="tf-plan-badge">{c.t(expiry ? 'pro' : 'free')}</span>
+        <h2>{expiry ? c.t('pro') : c.l('freePlan')}</h2>
+        {expiry ? (
+          <p>
+            {c.l('access')} ·{' '}
+            {new Intl.DateTimeFormat(locale === 'bn' ? 'bn-BD' : 'en-BD', {
+              dateStyle: 'long',
+              timeZone: 'Asia/Dhaka',
+            }).format(new Date(expiry))}
+          </p>
+        ) : (
+          <p>{c.l('proBenefits')}</p>
+        )}
+        {checkout && (
+          <strong className="tf-plan-price">
+            {displayMoney(checkout, locale)}
+            <small>{c.l('perMonth')}</small>
+          </strong>
+        )}
+      </section>
       {failed && <Notice kind="error">{c.l('unavailable')}</Notice>}
       <Notice>{c.t('limitsNote')}</Notice>
-      <Form
-        c={c}
-        button={c.l('useCode')}
-        submit={async (f) => {
-          const result = await request<{ expires_at: string }>(
-            token,
-            '/api/v1/redeem',
-            { code: value(f, 'code') },
-          );
-          setExpiry(result.expires_at);
-          setFailed(false);
-        }}
-      >
-        <Input name="code" label={c.l('code')} />
-      </Form>
-      {checkout && !native && (
-        <Form
-          c={c}
-          button={c.l('checkout')}
-          submit={async (f) => {
-            const info = Object.fromEntries(
-              ['name', 'phone', 'address', 'city'].map((k) => [k, value(f, k)]),
-            );
-            const result = await request<{ url?: string }>(
-              token,
-              '/api/v1/checkout',
-              info,
-              checkoutKey,
-            );
-            if (result.url) await openExternal(result.url);
-            else setCheckoutKey(crypto.randomUUID());
-          }}
-        >
-          <p>
-            {displayMoney(checkout, locale)} · {c.l('renewal')}
-          </p>
-          <Input name="name" label={c.l('name')} />
-          <Input name="phone" label={c.l('phone')} type="tel" />
-          <Input name="address" label={c.l('billingAddress')} />
-          <Input name="city" label={c.l('billingCity')} />
-        </Form>
+      <div className="tf-split">
+        <div className="tf-split-main">
+          <Form
+            c={c}
+            button={c.l('useCode')}
+            submit={async (f) => {
+              const result = await request<{ expires_at: string }>(
+                token,
+                '/api/v1/redeem',
+                { code: value(f, 'code') },
+              );
+              setExpiry(result.expires_at);
+              setFailed(false);
+            }}
+          >
+            <Input name="code" label={c.l('code')} />
+          </Form>
+          {checkout && !native && (
+            <Form
+              c={c}
+              button={c.l('checkout')}
+              submit={async (f) => {
+                const info = Object.fromEntries(
+                  ['name', 'phone', 'address', 'city'].map((k) => [
+                    k,
+                    value(f, k),
+                  ]),
+                );
+                const result = await request<{ url?: string }>(
+                  token,
+                  '/api/v1/checkout',
+                  info,
+                  checkoutKey,
+                );
+                if (result.url) await openExternal(result.url);
+                else setCheckoutKey(crypto.randomUUID());
+              }}
+            >
+              <p>
+                {displayMoney(checkout, locale)} · {c.l('renewal')}
+              </p>
+              <Input name="name" label={c.l('name')} />
+              <Input name="phone" label={c.l('phone')} type="tel" />
+              <Input name="address" label={c.l('billingAddress')} />
+              <Input name="city" label={c.l('billingCity')} />
+            </Form>
+          )}
+        </div>
+      </div>
+      <h2 className="tf-h2">{c.l('paymentHistory')}</h2>
+      {bills.length ? (
+        <ul className="tf-list">
+          {bills.map((bill) => (
+            <li key={bill.id} className="tf-row">
+              <div className="tf-row-text">
+                <strong>{displayMoney(bill.amount, locale)}</strong>
+                <small>{bill.created_at.slice(0, 10)}</small>
+              </div>
+              <span className="tf-badge" data-done={bill.status === 'paid'}>
+                {bill.status === 'paid'
+                  ? c.t('paid')
+                  : bill.status === 'refunded'
+                    ? c.l('refunded')
+                    : c.l('pendingPayment')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="tf-empty">{c.l('noRecords')}</p>
       )}
-      <h3>{c.l('paymentHistory')}</h3>
-      {bills.map((bill) => (
-        <p key={bill.id}>
-          {bill.created_at.slice(0, 10)} · {displayMoney(bill.amount, locale)} ·{' '}
-          {bill.status === 'paid'
-            ? c.t('paid')
-            : bill.status === 'refunded'
-              ? c.l('refunded')
-              : c.l('pendingPayment')}
-        </p>
-      ))}
     </>
   );
 }

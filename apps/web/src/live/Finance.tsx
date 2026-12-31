@@ -10,6 +10,15 @@ import { Field, Notice, Modal, displayMoney } from '../demo/components';
 import { localError, type Copy } from './copy';
 import { request } from './client';
 import { ProviderLogo, TopicIcon } from './brand';
+import { WalletCard } from './WalletCard';
+import { EmptyState, BudgetRow } from './Home';
+import { Donut, chartColors } from './charts';
+import {
+  BookOpenText,
+  MagnifyingGlass,
+  Target,
+  Wallet as WalletIcon,
+} from '@phosphor-icons/react';
 export const today = () =>
   new Intl.DateTimeFormat('sv-SE', {
     timeZone: 'Asia/Dhaka',
@@ -237,28 +246,41 @@ export function Wallets({ w, c, locale, send }: FinanceProps) {
 
   return (
     <>
-      <div className="wallet-grid">
-        {w.wallets.map((wallet) => {
-          const provider = w.providers.find(
-            (item) => item.id === wallet.provider_id,
-          );
-          const suffix = walletSuffix(wallet);
-          return (
-            <article key={wallet.id} className="wallet-card live-wallet-card">
-              <div className="wallet-card-identity">
-                <WalletProviderMark provider={provider} />
-                <div>
-                  <strong>{wallet.name}</strong>
-                  {provider && <small>{catalogName(provider, locale)}</small>}
-                  {suffix && (
-                    <small className="wallet-suffix">•••• {suffix}</small>
-                  )}
-                </div>
-              </div>
-              <strong>
-                {displayMoney(wallet.balance, locale, w.decimals)}
-              </strong>
-              {wallet.archived && <small>{c.t('archived')}</small>}
+      <div className="tf-page-summary">
+        <div>
+          <span>{c.l('inHand')}</span>
+          <strong>
+            {displayMoney(
+              w.wallets
+                .filter((x) => !x.archived)
+                .reduce((sum, x) => sum + BigInt(x.balance), 0n),
+              locale,
+              w.decimals,
+            )}
+          </strong>
+        </div>
+        <small>
+          {new Intl.NumberFormat(locale).format(
+            w.wallets.filter((x) => !x.archived).length,
+          )}{' '}
+          {c.b('wallets')}
+        </small>
+      </div>
+      {w.wallets.length ? (
+        <div className="wallet-grid tf-wallets">
+          {w.wallets.map((wallet) => (
+            <WalletCard
+              key={wallet.id}
+              wallet={wallet}
+              provider={w.providers.find(
+                (item) => item.id === wallet.provider_id,
+              )}
+              locale={locale}
+              amount={displayMoney(wallet.balance, locale, w.decimals)}
+            >
+              {wallet.archived && (
+                <small className="tf-wallet-flag">{c.t('archived')}</small>
+              )}
               <div className="wallet-card-actions">
                 <button type="button" onClick={() => setEditing(wallet)}>
                   {c.t('edit')}
@@ -278,11 +300,17 @@ export function Wallets({ w, c, locale, send }: FinanceProps) {
                   />
                 )}
               </div>
-            </article>
-          );
-        })}
-      </div>
-      <h2>{c.t('createWallet')}</h2>
+            </WalletCard>
+          ))}
+        </div>
+      ) : (
+        <EmptyState
+          icon={WalletIcon}
+          title={c.l('noWalletsYet')}
+          text={c.l('noWalletsHint')}
+        />
+      )}
+      <h2 className="tf-h2">{c.t('createWallet')}</h2>
       <Form
         c={c}
         disabled={!selected}
@@ -465,6 +493,11 @@ export function Entry({
         type={type}
         value={editor[name] ?? ''}
         inputMode={name === 'amount' ? 'decimal' : undefined}
+        placeholder={
+          name === 'amount'
+            ? new Intl.NumberFormat(locale).format(0)
+            : undefined
+        }
         onChange={(e) => change(name, e.target.value)}
       />
     </Field>
@@ -547,57 +580,72 @@ export function Entry({
   }
   return (
     <>
-      <h2>{correcting ? c.l('correct') : c.t('manualEntry')}</h2>
+      <h2 className="tf-h2">
+        {correcting ? c.l('correct') : c.t('manualEntry')}
+      </h2>
       <Form c={c} submit={submit}>
-        <Field label={c.l('kinds')}>
-          <select
-            value={intent}
-            onChange={(e) => {
-              setIntent(e.target.value as Intent);
-              change('category', '');
-            }}
-          >
-            {intents.map((i) => (
-              <option key={i} value={i}>
-                {intentName(c, i)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        {select('wallet', c.t('wallet'), ownWallets)}
-        {['income', 'expense'].includes(intent) && (
-          <>
-            {select('category', c.t('category'), categories)}
-            <button type="button" onClick={() => setAdd('category')}>
-              {c.t('addCategory')}
+        <div className="tf-intents" role="radiogroup" aria-label={c.l('kinds')}>
+          {intents.map((i) => (
+            <button
+              type="button"
+              key={i}
+              role="radio"
+              data-kind={i}
+              aria-checked={intent === i}
+              onClick={() => {
+                setIntent(i);
+                change('category', '');
+              }}
+            >
+              {intentName(c, i)}
             </button>
-          </>
-        )}
-        {intent === 'income' && (
-          <>
-            {select('source', c.t('incomeSource'), w.sources, false)}
-            <button type="button" onClick={() => setAdd('incomeSource')}>
-              {c.t('addSource')}
-            </button>
-          </>
-        )}
-        {intent === 'transfer' &&
-          select('destination', c.b('destination'), ownWallets)}
-        {['lend', 'borrow'].includes(intent) &&
-          field('counterparty', c.l('counterparty'))}
-        {['collect', 'repay'].includes(intent) &&
-          select(
-            'debt',
-            c.b('loans'),
-            w.debts.filter(
-              (x) =>
-                x.kind === (intent === 'collect' ? 'receivable' : 'payable') &&
-                x.balance !== '0',
-            ),
+          ))}
+        </div>
+        <div className="tf-amount-field">{field('amount', c.t('amount'))}</div>
+        <div className="tf-grid-2">
+          {select('wallet', c.t('wallet'), ownWallets)}
+          {['income', 'expense'].includes(intent) && (
+            <>
+              {select('category', c.t('category'), categories)}
+              <button
+                type="button"
+                className="tf-link"
+                onClick={() => setAdd('category')}
+              >
+                {c.t('addCategory')}
+              </button>
+            </>
           )}
-        {field('amount', c.t('amount'))}
-        {field('date', c.t('date'), 'date')}
-        {field('note', c.t('note'), 'text', false)}
+          {intent === 'income' && (
+            <>
+              {select('source', c.t('incomeSource'), w.sources, false)}
+              <button
+                type="button"
+                className="tf-link"
+                onClick={() => setAdd('incomeSource')}
+              >
+                {c.t('addSource')}
+              </button>
+            </>
+          )}
+          {intent === 'transfer' &&
+            select('destination', c.b('destination'), ownWallets)}
+          {['lend', 'borrow'].includes(intent) &&
+            field('counterparty', c.l('counterparty'))}
+          {['collect', 'repay'].includes(intent) &&
+            select(
+              'debt',
+              c.b('loans'),
+              w.debts.filter(
+                (x) =>
+                  x.kind ===
+                    (intent === 'collect' ? 'receivable' : 'payable') &&
+                  x.balance !== '0',
+              ),
+            )}
+          {field('date', c.t('date'), 'date')}
+          {field('note', c.t('note'), 'text', false)}
+        </div>
         {correcting
           ? field('reason', c.l('reason'))
           : ['income', 'expense'].includes(intent) && (
@@ -617,7 +665,7 @@ export function Entry({
               </>
             )}
         {!correcting && (
-          <div className="actions">
+          <div className="actions tf-draft-actions">
             <button
               type="button"
               onClick={() => {
@@ -686,9 +734,9 @@ export function Entry({
 }
 export function CatalogEditor({ w, c, locale, send }: FinanceProps) {
   return (
-    <div className="form-columns">
+    <div className="tf-catalog">
       <section>
-        <h2>{c.t('categories')}</h2>
+        <h2 className="tf-h2">{c.t('categories')}</h2>
         <Form
           c={c}
           submit={(f) =>
@@ -707,16 +755,21 @@ export function CatalogEditor({ w, c, locale, send }: FinanceProps) {
             </select>
           </Field>
         </Form>
-        <ul>
+        <ul className="tf-tags">
           {w.categories.map((x) => (
-            <li key={x.id}>
-              {catalogName(x, locale)} · {c.t(x.kind)}
+            <li key={x.id} data-kind={x.kind}>
+              <TopicIcon
+                text={[catalogName(x, locale), x.name_en ?? ''].join(' ')}
+                intent={x.kind}
+              />
+              <span>{catalogName(x, locale)}</span>
+              <small>{c.t(x.kind)}</small>
             </li>
           ))}
         </ul>
       </section>
       <section>
-        <h2>{c.t('incomeSources')}</h2>
+        <h2 className="tf-h2">{c.t('incomeSources')}</h2>
         <Form
           c={c}
           submit={(f) =>
@@ -728,9 +781,12 @@ export function CatalogEditor({ w, c, locale, send }: FinanceProps) {
         >
           <Input name="name" label={c.t('sourceName')} />
         </Form>
-        <ul>
+        <ul className="tf-tags">
           {w.sources.map((x) => (
-            <li key={x.id}>{x.name}</li>
+            <li key={x.id} data-kind="income">
+              <TopicIcon text={x.name} intent="income" />
+              <span>{x.name}</span>
+            </li>
           ))}
         </ul>
       </section>
@@ -805,6 +861,30 @@ export function History(p: FinanceProps) {
   );
   return (
     <>
+      <div className="tf-ledger-tools">
+        <label className="tf-search">
+          <MagnifyingGlass size={20} aria-hidden="true" />
+          <input
+            type="search"
+            aria-label={c.b('search')}
+            placeholder={c.b('search')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+        <div className="tf-chips" role="group" aria-label={c.t('kind')}>
+          {['', 'expense', 'income', 'transfer', 'lend', 'borrow'].map((i) => (
+            <button
+              type="button"
+              key={i || 'all'}
+              aria-pressed={intent === i}
+              onClick={() => setIntent(i)}
+            >
+              {i ? intentName(c, i) : c.l('allTypes')}
+            </button>
+          ))}
+        </div>
+      </div>
       <details className="tf-filters">
         <summary>{c.l('searchFilter')}</summary>
         <Form
@@ -820,27 +900,6 @@ export function History(p: FinanceProps) {
           }
         >
           <div className="form-columns">
-            <Field label={c.b('search')}>
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </Field>
-            <Field label={c.t('kind')}>
-              <select
-                value={intent}
-                onChange={(e) => setIntent(e.target.value)}
-              >
-                <option value="">—</option>
-                {Array.from(
-                  new Set([...intents, 'opening_balance', 'reversal']),
-                ).map((i) => (
-                  <option key={i} value={i}>
-                    {intentName(c, i)}
-                  </option>
-                ))}
-              </select>
-            </Field>
             <Input
               type="date"
               name="from"
@@ -851,11 +910,31 @@ export function History(p: FinanceProps) {
           </div>
         </Form>
       </details>
-      {!list.length && <p className="tf-empty">{c.l('noRecords')}</p>}
+      {!list.length && (
+        <EmptyState
+          icon={BookOpenText}
+          title={c.l('emptyLedger')}
+          text={c.l('emptyLedgerHint')}
+        />
+      )}
       <div className="transaction-list tf-days">
         {days.map((day) => (
           <section key={day.date} className="tf-day">
-            <h2>{formatBusinessDate(day.date, locale)}</h2>
+            <h2>
+              <span>{formatBusinessDate(day.date, locale)}</span>
+              <small>
+                {displayMoney(
+                  day.rows
+                    .filter((x) => x.intent === 'expense')
+                    .reduce(
+                      (sum, x) => sum + BigInt(x.amount.replace(/^-/, '')),
+                      0n,
+                    ),
+                  locale,
+                  w.decimals,
+                )}
+              </small>
+            </h2>
             <div className="tf-list">
               {day.rows.map((x) => {
                 const name = x.note || intentName(c, x.intent);
@@ -873,7 +952,7 @@ export function History(p: FinanceProps) {
                       <small>{intentName(c, x.intent)}</small>
                     </span>
                     <strong className="tf-row-amount" data-positive={income}>
-                      {income ? '+' : ''}
+                      {income ? '+' : x.intent === 'transfer' ? '' : '−'}
                       {displayMoney(
                         x.amount.replace(/^-/, ''),
                         locale,
@@ -967,130 +1046,216 @@ export function Planning({ w, c, locale, send }: FinanceProps) {
         ))}
       </div>
       {tab === 'budgets' && (
-        <>
-          <Form
-            c={c}
-            submit={(f) =>
-              send('/api/v1/workspace', {
-                type: 'budget',
-                category: value(f, 'category'),
-                month: value(f, 'month') + '-01',
-                amount: amount(f.get('amount')),
-              })
-            }
-          >
-            <Field label={c.t('category')}>
-              <select name="category" required>
-                <Options
-                  items={w.categories
-                    .filter((x) => x.kind === 'expense')
-                    .map((x) => ({ ...x, name: catalogName(x, locale) }))}
-                />
-              </select>
-            </Field>
-            <Input
-              name="month"
-              label={c.t('date')}
-              type="month"
-              value={today().slice(0, 7)}
-            />
-            <Input name="amount" label={c.t('amount')} />
-          </Form>
-          {w.budgets.map((x) => (
-            <p key={x.id}>
-              {catalogName(
-                w.categories.find((k) => k.id === x.category_id) ?? {},
-                locale,
-              )}{' '}
-              · {x.month.slice(0, 7)} · {money(x.spent)} /{' '}
-              {money(x.limit_paisa)}
-            </p>
-          ))}
-        </>
+        <div className="tf-split">
+          <div className="tf-split-main">
+            {w.budgets.length ? (
+              <ul className="tf-card tf-budget-list tf-budget-page">
+                {w.budgets.map((x) => (
+                  <BudgetRow
+                    key={x.id}
+                    budget={x}
+                    w={w}
+                    c={c}
+                    locale={locale}
+                  />
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                icon={Target}
+                title={c.l('setBudget')}
+                text={c.l('noBudgetHint')}
+              />
+            )}
+          </div>
+          <aside className="tf-split-side">
+            <h2 className="tf-h2">{c.l('newItem')}</h2>
+            <Form
+              c={c}
+              submit={(f) =>
+                send('/api/v1/workspace', {
+                  type: 'budget',
+                  category: value(f, 'category'),
+                  month: value(f, 'month') + '-01',
+                  amount: amount(f.get('amount')),
+                })
+              }
+            >
+              <Field label={c.t('category')}>
+                <select name="category" required>
+                  <Options
+                    items={w.categories
+                      .filter((x) => x.kind === 'expense')
+                      .map((x) => ({ ...x, name: catalogName(x, locale) }))}
+                  />
+                </select>
+              </Field>
+              <Input
+                name="month"
+                label={c.l('month')}
+                type="month"
+                value={today().slice(0, 7)}
+              />
+              <Input name="amount" label={c.t('amount')} />
+            </Form>
+          </aside>
+        </div>
       )}
       {tab === 'goals' && (
-        <>
-          <Form
-            c={c}
-            submit={(f) =>
-              send('/api/v1/workspace', {
-                type: 'goal',
-                name: value(f, 'name'),
-                amount: amount(f.get('amount')),
+        <div className="tf-split">
+          <div className="tf-split-main tf-goal-grid">
+            {w.goals.length ? (
+              w.goals.map((x) => {
+                const target = BigInt(x.target_paisa);
+                const share = target
+                  ? Math.min(
+                      Number((BigInt(x.allocated_paisa) * 1000n) / target) /
+                        1000,
+                      1,
+                    )
+                  : 0;
+                return (
+                  <section className="tf-card tf-goal" key={x.id}>
+                    <div className="tf-goal-top">
+                      <h3>{x.name}</h3>
+                      <span>
+                        {new Intl.NumberFormat(locale, {
+                          style: 'percent',
+                        }).format(share)}
+                      </span>
+                    </div>
+                    <span className="tf-progress" aria-hidden="true">
+                      <i style={{ width: `${Math.max(share * 100, 2)}%` }} />
+                    </span>
+                    <p>
+                      <strong>{money(x.allocated_paisa)}</strong> /{' '}
+                      {money(x.target_paisa)}
+                    </p>
+                    <Form
+                      c={c}
+                      button={c.l('allocate')}
+                      tone="secondary"
+                      submit={(f) =>
+                        send('/api/v1/workspace', {
+                          type: 'allocate',
+                          id: x.id,
+                          amount: amount(f.get('amount')),
+                        })
+                      }
+                    >
+                      <Input name="amount" label={c.t('amount')} />
+                    </Form>
+                  </section>
+                );
               })
-            }
-          >
-            <Input name="name" label={c.l('name')} />
-            <Input name="amount" label={c.b('target')} />
-          </Form>
-          {w.goals.map((x) => (
-            <section className="panel" key={x.id}>
-              <h3>{x.name}</h3>
-              <p>
-                {money(x.allocated_paisa)} / {money(x.target_paisa)}
-              </p>
-              <Form
-                c={c}
-                button={c.l('allocate')}
-                submit={(f) =>
-                  send('/api/v1/workspace', {
-                    type: 'allocate',
-                    id: x.id,
-                    amount: amount(f.get('amount')),
-                  })
-                }
-              >
-                <Input name="amount" label={c.t('amount')} />
-              </Form>
-            </section>
-          ))}
-        </>
+            ) : (
+              <EmptyState
+                icon={Target}
+                title={c.b('goals')}
+                text={c.l('noRecords')}
+              />
+            )}
+          </div>
+          <aside className="tf-split-side">
+            <h2 className="tf-h2">{c.l('newItem')}</h2>
+            <Form
+              c={c}
+              submit={(f) =>
+                send('/api/v1/workspace', {
+                  type: 'goal',
+                  name: value(f, 'name'),
+                  amount: amount(f.get('amount')),
+                })
+              }
+            >
+              <Input name="name" label={c.l('name')} />
+              <Input name="amount" label={c.b('target')} />
+            </Form>
+          </aside>
+        </div>
       )}
       {tab === 'loans' &&
-        w.debts.map((x) => (
-          <p key={x.id}>
-            {x.name} · {intentName(c, x.kind)} · {money(x.balance)}
-          </p>
+        (w.debts.length ? (
+          <ul className="tf-list">
+            {w.debts.map((x) => (
+              <li key={x.id} className="tf-row">
+                <TopicIcon text={x.name} intent="lend" />
+                <div className="tf-row-text">
+                  <strong>{x.name}</strong>
+                  <small>{intentName(c, x.kind)}</small>
+                </div>
+                <strong
+                  className="tf-row-amount"
+                  data-positive={x.kind === 'receivable' || x.kind === 'lent'}
+                >
+                  {money(x.balance)}
+                </strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            icon={Target}
+            title={c.b('loans')}
+            text={c.l('noRecords')}
+          />
         ))}
       {tab === 'recurring' &&
-        w.recurring.map((x) => (
-          <section className="panel" key={x.id}>
-            <h3>{x.label}</h3>
-            <p>
-              {x.next_date} · {money(x.draft.amount)} ·{' '}
-              {c.l(x.cadence === 'weekly' ? 'weekly' : 'monthly')}
-            </p>
-            {x.active && (
-              <>
-                <Form
-                  c={c}
-                  button={c.t('archive')}
-                  submit={() =>
-                    send('/api/v1/workspace', {
-                      type: 'stopRecurring',
-                      id: x.id,
-                    })
-                  }
-                />
-                {x.next_date <= today() && (
-                  <Form
-                    c={c}
-                    button={c.l('post')}
-                    submit={() =>
-                      send('/api/v1/workspace', {
-                        type: 'postRecurring',
-                        id: x.id,
-                        date: x.next_date,
-                      })
-                    }
-                  />
+        (w.recurring.length ? (
+          <ul className="tf-list">
+            {w.recurring.map((x) => (
+              <li className="tf-row tf-recurring" key={x.id}>
+                <TopicIcon text={x.label} intent={x.draft.intent} />
+                <div className="tf-row-text">
+                  <strong>{x.label}</strong>
+                  <small>
+                    {formatBusinessDate(x.next_date, locale)} ·{' '}
+                    {c.l(x.cadence === 'weekly' ? 'weekly' : 'monthly')}
+                  </small>
+                </div>
+                <strong className="tf-row-amount">
+                  {money(x.draft.amount.replace(/^-/, ''))}
+                </strong>
+                {x.active && (
+                  <div className="tf-row-actions">
+                    {x.next_date <= today() && (
+                      <Form
+                        c={c}
+                        button={c.l('post')}
+                        submit={() =>
+                          send('/api/v1/workspace', {
+                            type: 'postRecurring',
+                            id: x.id,
+                            date: x.next_date,
+                          })
+                        }
+                      />
+                    )}
+                    <Form
+                      c={c}
+                      tone="secondary"
+                      button={c.t('archive')}
+                      submit={() =>
+                        send('/api/v1/workspace', {
+                          type: 'stopRecurring',
+                          id: x.id,
+                        })
+                      }
+                    />
+                  </div>
                 )}
-              </>
-            )}
-          </section>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState
+            icon={Target}
+            title={c.l('recurring')}
+            text={c.l('noRecords')}
+          />
         ))}
       {tab === 'notifications' && (
-        <ul>
+        <ul className="tf-list tf-notes">
           {w.recurring
             .filter((x) => x.active && x.next_date <= today())
             .map((x) => (
@@ -1188,14 +1353,26 @@ export function Reports({ w, c, locale, token }: FinanceProps) {
   }
   return (
     <>
-      <section className="tf-report-total">
-        <span>{c.t('expense')}</span>
-        <strong>{displayMoney(totals.expense, locale, w.decimals)}</strong>
-        <p>
-          {c.t('income')}{' '}
-          <b>{displayMoney(totals.income, locale, w.decimals)}</b>
-        </p>
-      </section>
+      <div className="tf-kpis">
+        <section className="tf-kpi" data-kind="income">
+          <span>{c.t('income')}</span>
+          <strong>{displayMoney(totals.income, locale, w.decimals)}</strong>
+        </section>
+        <section className="tf-kpi tf-report-total" data-kind="expense">
+          <span>{c.t('expense')}</span>
+          <strong>{displayMoney(totals.expense, locale, w.decimals)}</strong>
+        </section>
+        <section className="tf-kpi" data-kind="net">
+          <span>{c.l('net')}</span>
+          <strong>
+            {displayMoney(
+              BigInt(totals.income) - BigInt(totals.expense),
+              locale,
+              w.decimals,
+            )}
+          </strong>
+        </section>
+      </div>
       <details className="tf-filters">
         <summary>{c.l('changePeriod')}</summary>
         <Form
@@ -1221,50 +1398,78 @@ export function Reports({ w, c, locale, token }: FinanceProps) {
           <Input name="to" label={c.l('to')} type="date" value={today()} />
         </Form>
       </details>
-      <section className="tf-section">
+      <section className="tf-card tf-report-break">
         <div className="tf-section-head">
           <h2>{c.l('spendingByCategory')}</h2>
         </div>
         {breakdown.length === 0 && (
-          <p className="tf-empty">{c.l('noRecords')}</p>
+          <EmptyState
+            icon={BookOpenText}
+            title={c.l('noRecords')}
+            text={c.l('emptySpendHint')}
+          />
         )}
         {breakdown.length > 0 && (
-          <div className="tf-list live-breakdown">
-            {breakdown.map((row) => {
-              const total = BigInt(totals.expense);
-              const percent =
-                total > 0n && BigInt(row.total) > 0n
-                  ? Number((BigInt(row.total) * 100n) / total)
-                  : 0;
-              const name = catalogName(row, locale);
-              return (
-                <div key={row.id ?? name} className="tf-row tf-break">
-                  <TopicIcon
-                    text={[name, row.name_en].join(' ')}
-                    intent="expense"
-                  />
-                  <div>
-                    <div className="tf-break-top">
-                      <strong>{name}</strong>
-                      <span>
-                        {displayMoney(row.total, locale, w.decimals)}
-                        <small>
-                          {new Intl.NumberFormat(locale).format(
-                            Math.min(100, percent),
-                          )}
-                          %
-                        </small>
+          <div className="tf-report-chart">
+            <Donut
+              size={190}
+              thickness={24}
+              parts={breakdown.map((row, i) => ({
+                share: BigInt(totals.expense)
+                  ? Number(
+                      (BigInt(row.total) * 10000n) / BigInt(totals.expense),
+                    ) / 10000
+                  : 0,
+                color: chartColors[i % chartColors.length] ?? 'var(--c6)',
+              }))}
+            >
+              <small>{c.t('expense')}</small>
+              <strong>
+                {displayMoney(totals.expense, locale, w.decimals)}
+              </strong>
+            </Donut>
+            <div className="tf-list live-breakdown">
+              {breakdown.map((row, i) => {
+                const total = BigInt(totals.expense);
+                const percent =
+                  total > 0n && BigInt(row.total) > 0n
+                    ? Number((BigInt(row.total) * 100n) / total)
+                    : 0;
+                const name = catalogName(row, locale);
+                return (
+                  <div key={row.id ?? name} className="tf-row tf-break">
+                    <TopicIcon
+                      text={[name, row.name_en].join(' ')}
+                      intent="expense"
+                    />
+                    <div>
+                      <div className="tf-break-top">
+                        <strong>{name}</strong>
+                        <span>
+                          {displayMoney(row.total, locale, w.decimals)}
+                          <small>
+                            {new Intl.NumberFormat(locale).format(
+                              Math.min(100, percent),
+                            )}
+                            %
+                          </small>
+                        </span>
+                      </div>
+                      <span className="tf-progress" aria-hidden="true">
+                        <i
+                          style={{
+                            width: `${Math.max(Math.min(100, percent), 2)}%`,
+                            background:
+                              chartColors[i % chartColors.length] ??
+                              'var(--c6)',
+                          }}
+                        />
                       </span>
                     </div>
-                    <progress
-                      max={100}
-                      value={Math.min(100, percent)}
-                      aria-label={name}
-                    />
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </section>
