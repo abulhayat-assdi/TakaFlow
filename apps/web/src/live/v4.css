@@ -126,7 +126,7 @@
   .live-root .live-workspace .tf-content {
     grid-column: 2;
     padding: 10px 0 48px;
-    max-width: 1320px;
+    max-width: 1600px;
     width: 100%;
   }
 }
