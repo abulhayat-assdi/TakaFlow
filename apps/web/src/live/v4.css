@@ -32,6 +32,10 @@
   --c4: #2f7de1;
   --c5: #e0533f;
   --c6: #b48ad0;
+  --accent-ink: var(--plum);
+  --accent-ink-2: var(--plum-500);
+  --field: #fbfafd;
+  --hover: #f7f5f9;
   --shadow-sm: 0 1px 2px rgba(34, 16, 47, 0.06);
   --shadow: 0 1px 2px rgba(34, 16, 47, 0.05), 0 8px 24px rgba(34, 16, 47, 0.06);
   --shadow-lg: 0 18px 40px rgba(34, 16, 47, 0.18);
@@ -84,7 +88,7 @@
     height: 36px;
     border-radius: 11px;
     background: var(--marigold);
-    color: var(--plum);
+    color: var(--accent-ink);
     font-size: 20px;
   }
   .live-root .tf-rail button {
@@ -134,7 +138,7 @@
 /* Top bar */
 .live-root .tf-avatar {
   background: linear-gradient(135deg, var(--marigold), #f7c66f);
-  color: var(--plum);
+  color: #3a1d47;
   box-shadow: var(--shadow-sm);
 }
 .live-root .tf-hello h1 {
@@ -216,7 +220,7 @@
   min-height: 48px;
   border-radius: 14px;
   border: 1.5px solid var(--line);
-  background: #fbfafd;
+  background: var(--field);
   color: var(--ink);
   font-size: 15.5px;
   padding: 10px 14px;
@@ -228,7 +232,7 @@
 .live-root .live-content :is(input:not([type='radio'], [type='checkbox']), select, textarea):focus {
   outline: none;
   border-color: var(--plum-500);
-  background: #fff;
+  background: var(--card);
   box-shadow: 0 0 0 4px rgba(122, 79, 147, 0.14);
 }
 .live-root .live-content textarea {
@@ -289,7 +293,7 @@
 .live-root .live-content .live-choice-bar button[aria-pressed='true'],
 .live-root .tf-segment button[aria-pressed='true'] {
   background: var(--card);
-  color: var(--plum);
+  color: var(--accent-ink);
   box-shadow: var(--shadow-sm);
 }
 
@@ -321,8 +325,8 @@
   border-radius: 20px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, var(--marigold-soft), #fff);
-  color: var(--plum);
+  background: linear-gradient(135deg, var(--marigold-soft), var(--card));
+  color: var(--accent-ink);
   border: 1px solid #f6dfb6;
   margin-bottom: 6px;
 }
@@ -664,14 +668,14 @@
   padding: 4px 10px;
   border: 0;
   background: transparent;
-  color: var(--plum-500);
+  color: var(--accent-ink-2);
   font-weight: 600;
   font-size: 13.5px;
   box-shadow: none;
 }
 .live-root .tf-section-head button:hover:enabled {
   background: var(--plum-soft);
-  color: var(--plum);
+  color: var(--accent-ink);
 }
 .live-root .tf-section {
   margin: 0;
@@ -754,7 +758,7 @@
   padding-bottom: 14px;
 }
 .live-root .tf-wallet .tf-logo {
-  background: #fff;
+  background: var(--card);
   border: 0;
   border-radius: 12px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
@@ -773,7 +777,7 @@
 }
 .live-root .tf-wallet .tf-logo[data-tone='bank'],
 .live-root .tf-wallet .tf-logo[data-tone='mobile'] {
-  color: var(--plum);
+  color: var(--accent-ink);
 }
 .live-root .tf-wallet .wallet-suffix {
   font-size: 12.5px;
@@ -809,7 +813,7 @@
   border-radius: 22px;
   border: 2px dashed var(--line);
   background: transparent;
-  color: var(--plum-500);
+  color: var(--accent-ink-2);
   font-weight: 600;
   box-shadow: none;
 }
@@ -820,7 +824,7 @@
   display: grid;
   place-items: center;
   background: var(--plum-soft);
-  color: var(--plum);
+  color: var(--accent-ink);
 }
 .live-root button.tf-wallet-add:hover:enabled {
   border-color: var(--plum-500);
@@ -863,7 +867,7 @@
   border-radius: 0;
 }
 .live-root button.tf-row:hover:enabled {
-  background: #faf8fc;
+  background: var(--hover);
 }
 .live-root .tf-row-text {
   flex: 1;
@@ -1107,7 +1111,7 @@
     box-shadow: 0 10px 22px rgba(58, 29, 71, 0.35);
   }
   .live-root .tf-tabbar button[aria-current='page'] .live-mobile-nav-icon {
-    color: var(--plum);
+    color: var(--accent-ink);
   }
   .live-root .live-content h1.live-customer-title {
     font-size: 24px;
@@ -1135,7 +1139,7 @@
   font-size: 0.9rem;
 }
 .live-root .tf-muted a {
-  color: var(--plum-500);
+  color: var(--accent-ink-2);
 }
 
 /* Page summary strip (wallets) */
@@ -1245,7 +1249,7 @@
   padding: 16px 10px 14px;
   border: 1.5px solid var(--hair);
   border-radius: 18px;
-  background: #fff;
+  background: var(--card);
   text-align: center;
   font-size: 0.88rem;
   font-weight: 600;
@@ -1272,7 +1276,7 @@
 .live-root .provider-choice:has(input:checked) {
   border-color: var(--plum);
   background: var(--plum-soft);
-  color: var(--plum);
+  color: var(--accent-ink);
   box-shadow: 0 0 0 3px rgb(58 29 71 / 0.12);
 }
 .live-root .provider-choice:has(input:checked)::after {
@@ -1306,7 +1310,7 @@
   padding: 8px 16px;
   border: 1.5px solid var(--hair);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink-2);
   font-weight: 600;
   box-shadow: none;
@@ -1338,7 +1342,7 @@
   padding: 18px 20px;
   border-radius: 20px;
   background: var(--plum-soft);
-  color: var(--plum);
+  color: var(--accent-ink);
   font-weight: 600;
 }
 .live-root .tf-amount-field input {
@@ -1379,7 +1383,7 @@
   padding: 2px 0;
   border: 0;
   background: none;
-  color: var(--plum-500);
+  color: var(--accent-ink-2);
   font-size: 0.88rem;
   font-weight: 600;
   box-shadow: none;
@@ -1409,7 +1413,7 @@
   padding: 0 16px;
   border: 1.5px solid var(--hair);
   border-radius: 16px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink-3);
 }
 .live-root .tf-search:focus-within {
@@ -1437,7 +1441,7 @@
   padding: 6px 14px;
   border: 1.5px solid var(--hair);
   border-radius: 999px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink-2);
   font-size: 0.88rem;
   font-weight: 600;
@@ -1468,7 +1472,7 @@
 }
 .live-root .tf-filters > summary {
   cursor: pointer;
-  color: var(--plum-500);
+  color: var(--accent-ink-2);
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -1910,5 +1914,146 @@
     margin-inline: 0;
     padding-inline: 0;
     overflow: visible;
+  }
+}
+
+/* ===== Voice entry (v4) ===== */
+.live-root .tf-smart {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+.live-root .tf-smart-start {
+  padding: 34px 28px 26px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.live-root .tf-smart-start > p {
+  max-width: 46ch;
+}
+.live-root .tf-voice-tips {
+  width: 100%;
+  margin-top: 22px;
+  text-align: start;
+}
+.live-root .tf-voice-tips > span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--ink-3);
+  font-size: 13px;
+  font-weight: 600;
+}
+.live-root .tf-voice-tips ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.live-root .tf-voice-tips button {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1.5px dashed var(--line);
+  border-radius: 16px;
+  background: var(--field);
+  color: var(--ink-2);
+  font-weight: 500;
+  text-align: start;
+  box-shadow: none;
+}
+.live-root .tf-voice-tips button:hover {
+  border-color: var(--plum-500);
+  color: var(--ink);
+}
+.live-root .tf-review {
+  padding: 26px 24px;
+  border-radius: 26px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.live-root .tf-review .tf-review-item {
+  background: var(--field);
+  border: 1.5px solid var(--hair);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: none;
+}
+.live-root .tf-review .tf-review-item[data-incomplete='true'] {
+  border-color: var(--marigold);
+  background: var(--marigold-soft);
+}
+.live-root .tf-review .tf-review-chips select[data-empty='true'] {
+  border: 1.5px dashed var(--coral);
+  color: var(--coral);
+  background: var(--card);
+  font-weight: 600;
+}
+.live-root .tf-review p.tf-review-need {
+  color: #9a5b0c;
+  font-weight: 600;
+  text-align: center;
+}
+.live-root .tf-need-wallet {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 12px;
+  margin: 14px 0 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--coral-soft);
+  color: var(--ink);
+}
+.live-root .tf-need-wallet svg {
+  color: var(--coral);
+}
+.live-root .tf-need-wallet p {
+  margin: 0;
+  font-weight: 600;
+}
+.live-root .tf-need-wallet button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.live-root .tf-review button.tf-cta {
+  width: 100%;
+  margin-top: 14px;
+}
+.live-root .tf-review button.tf-cta:disabled {
+  opacity: 0.45;
+}
+.live-root .tf-hello {
+  min-width: 0;
+}
+.live-root .tf-hello h1 {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 767px) {
+  .live-root .tf-review .tf-review-chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .live-root .tf-review .tf-review-chips :is(select, input) {
+    width: 100%;
+    min-width: 0;
+  }
+  .live-root .tf-review {
+    padding: 20px 14px;
+  }
+  .live-root .tf-smart-start {
+    padding: 26px 16px 20px;
+  }
+}
+@media (max-width: 767px) {
+  .live-root .tf-review .tf-review-chips input[type='date'] {
+    padding-inline: 8px;
+    font-size: 14px;
   }
 }

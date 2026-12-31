@@ -21,15 +21,15 @@
 /* Buttons: one quiet style everywhere, plum for the main act. */
 .live-root button,
 .live-root button[data-tone] {
-  --button-bg: #ffffff;
+  --button-bg: var(--card);
   --button-border: var(--hair);
   --button-text: var(--ink);
-  --button-hover: #f7f5f9;
+  --button-hover: var(--hover);
   --button-active: var(--plum);
   --button-active-border: var(--plum);
 }
 .live-root button.danger {
-  --button-bg: #fff;
+  --button-bg: var(--card);
   --button-border: #f0d6d2;
   --button-text: var(--morich);
   --button-hover: #fdf1ef;
@@ -73,7 +73,7 @@
   :is(.panel, .wallet-card, .catalog-card, .admin-kpi, .stat-card) {
   border: 1px solid var(--hair);
   border-radius: 20px;
-  background: #fff;
+  background: var(--card);
   box-shadow: none;
 }
 .live-root input,
@@ -81,14 +81,14 @@
 .live-root textarea {
   border-color: #d9d4de;
   border-radius: 12px;
-  background: #fff;
+  background: var(--card);
   color: var(--ink);
 }
 .live-root :is(input, select, textarea):focus {
   border-color: var(--plum);
 }
 .live-root .live-header {
-  background: #fff;
+  background: var(--card);
   border-bottom: 1px solid var(--hair);
 }
 .tf-mark,
@@ -151,7 +151,7 @@
 .live-root .tf-rail button[aria-current='page']:hover:enabled {
   background: var(--plum-soft);
   border-color: transparent;
-  color: var(--plum);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 .live-root .tf-rail button.danger {
@@ -186,7 +186,7 @@
   display: grid;
   place-items: center;
   background: #e6dcea;
-  color: var(--plum);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 .tf-hello h1 {
@@ -259,7 +259,7 @@
   margin: 8px 0 4px;
   border-radius: 20px;
   border: 1px solid var(--hair);
-  background: #fff;
+  background: var(--card);
   font-weight: 400;
   color: var(--ink-3);
   white-space: normal;
@@ -320,7 +320,7 @@
 .tf-month {
   display: grid;
   grid-template-columns: 1fr 1px 1fr;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--hair);
   border-radius: 18px;
   padding: 12px 0;
@@ -374,9 +374,9 @@
   border-radius: 18px;
   display: grid;
   place-items: center;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--hair);
-  color: var(--plum);
+  color: var(--accent-ink);
 }
 .tf-section {
   margin-top: 14px;
@@ -415,7 +415,7 @@
   padding: 14px 6px 12px;
   border-radius: 18px;
   border: 1px solid var(--hair);
-  background: #fff;
+  background: var(--card);
   min-width: 0;
   white-space: normal;
   text-align: center;
@@ -459,7 +459,7 @@
   background: #e2136e;
 }
 .tf-logo[data-tone='light'] {
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--hair);
 }
 .tf-logo[data-tone='cash'] {
@@ -476,13 +476,13 @@
 }
 .tf-logo[data-tone='add'] {
   background: var(--plum-soft);
-  color: var(--plum);
+  color: var(--accent-ink);
 }
 .tf-list {
   list-style: none;
   margin: 0;
   padding: 2px 14px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--hair);
   border-radius: 20px;
 }
@@ -550,14 +550,14 @@
 }
 .tf-topic[data-tone='misc'] {
   background: var(--plum-soft);
-  color: var(--plum);
+  color: var(--accent-ink);
 }
 .tf-empty {
   margin: 0;
   padding: 18px;
   text-align: center;
   color: var(--ink-3);
-  background: #fff;
+  background: var(--card);
   border: 1px dashed #d9d4de;
   border-radius: 18px;
 }
@@ -565,7 +565,7 @@
   list-style: none;
   margin: 0;
   padding: 6px 16px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--hair);
   border-radius: 20px;
 }
@@ -797,7 +797,7 @@
   grid-template-columns: 42px minmax(0, 1fr) auto;
   gap: 12px;
   align-items: start;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--hair);
   border-radius: 18px;
   padding: 12px 12px 12px 14px;
@@ -857,7 +857,7 @@
   padding: 0 10px;
   border-radius: 10px;
   border: 1px solid var(--hair);
-  background: #fff;
+  background: var(--card);
   font-weight: 700;
 }
 .tf-amount[data-empty='true'] {
@@ -921,7 +921,7 @@
     padding-top: calc(10px + env(safe-area-inset-top));
   }
   .live-root .live-mobile-nav.tf-tabbar {
-    background: #fff;
+    background: var(--card);
     border-top: 1px solid var(--hair);
     box-shadow: none;
     backdrop-filter: none;
@@ -935,7 +935,7 @@
   }
   .live-root .tf-tabbar button[aria-current='page'],
   .live-root .tf-tabbar button[aria-current='page']:hover:enabled {
-    color: var(--plum);
+    color: var(--accent-ink);
     font-weight: 700;
   }
   .tf-tabbar .live-mobile-mic .live-mobile-nav-icon {
@@ -943,7 +943,7 @@
     width: 58px;
     height: 58px;
     flex: 0 0 58px;
-    border: 4px solid #fff;
+    border: 4px solid var(--card);
     background: var(--plum);
     box-shadow: 0 6px 16px rgba(58, 29, 71, 0.28);
   }
@@ -995,7 +995,7 @@
 /* Collapsible filters */
 .tf-filters {
   margin-bottom: 12px;
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--hair);
   border-radius: 16px;
   padding: 0 14px;
@@ -1211,7 +1211,7 @@
 }
 .live-root .provider-choice {
   border-color: var(--hair);
-  background: #fff;
+  background: var(--card);
 }
 .live-root .provider-choice input {
   accent-color: var(--plum);

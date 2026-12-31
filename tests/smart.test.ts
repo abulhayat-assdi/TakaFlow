@@ -67,4 +67,24 @@ describe('Smart Entry parser', () => {
       ),
     ).toEqual(['15000', '6000']);
   });
+  it('keeps notes short and hears "Dhaka" after a number as taka', () => {
+    expect(parseSmart('আমি লাঞ্চে একশো টাকা খরচ করলাম')[0]).toMatchObject({
+      note: 'লাঞ্চ',
+      amount: '10000',
+      intent: 'expense',
+      topic: 'food',
+    });
+    expect(parseSmart('বেতন পেয়েছি চল্লিশ হাজার টাকা')[0]).toMatchObject({
+      note: 'বেতন',
+      intent: 'income',
+    });
+    expect(parseSmart('I spent 100 Dhaka for lunch')[0]).toMatchObject({
+      note: 'lunch',
+      amount: '10000',
+    });
+    expect(parseSmart('ঢাকা যাওয়ার বাস ভাড়া ৬০০ টাকা')[0]).toMatchObject({
+      note: 'ঢাকা যাওয়ার বাস ভাড়া',
+      amount: '60000',
+    });
+  });
 });

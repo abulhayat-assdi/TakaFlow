@@ -8,6 +8,7 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
+import { Wallet as WalletIcon } from '@phosphor-icons/react';
 import { Field, Notice } from '../demo/components';
 import { native, request } from './client';
 import {
@@ -59,6 +60,13 @@ type Row = {
   category: string;
   date: string;
 };
+/** Spoken examples: everyone speaks to TakaFlow in Bangla. */
+const voiceExamples = [
+  'দুপুরের খাবার ১৫০ টাকা',
+  'রিকশা ভাড়া ষাট টাকা আর নাস্তা পঞ্চাশ টাকা',
+  'বিকাশে বিদ্যুৎ বিল বারোশো টাকা দিলাম',
+  'গতকাল বেতন পেয়েছি চল্লিশ হাজার টাকা',
+];
 const textKey = (id: string) => 'takaflow.smart-draft.' + id;
 function readText(id: string) {
   try {
@@ -123,7 +131,9 @@ function pickWallet(w: Workspace, hint?: string) {
   }
   if (wallets.length === 1) return wallets[0]!.id;
   return (
-    wallets.find((x) => provider(x.provider_id)?.kind === 'cash')?.id ?? ''
+    wallets.find((x) => provider(x.provider_id)?.kind === 'cash')?.id ??
+    wallets[0]?.id ??
+    ''
   );
 }
 function pickCategory(w: Workspace, intent: string, topic?: string) {
@@ -167,6 +177,42 @@ export function Smart({
   const [assistant, setAssistant] = useState(false);
   const [saving, setSaving] = useState(false);
   const [seconds, setSeconds] = useState(0);
+  const [addingWallet, setAddingWallet] = useState(false);
+  const hasWallet = w.wallets.some((x) => !x.archived);
+  useEffect(() => {
+    if (!hasWallet) return;
+    setRows((all) =>
+      all.some((row) => !row.wallet)
+        ? all.map((row) =>
+            row.wallet ? row : { ...row, wallet: pickWallet(w) },
+          )
+        : all,
+    );
+  }, [hasWallet, w]);
+  async function addCashWallet() {
+    const cash =
+      w.providers.find((p) => p.kind === 'cash' && p.active !== false) ??
+      w.providers.find((p) => p.kind === 'cash');
+    if (!cash) return;
+    setAddingWallet(true);
+    try {
+      await send(
+        '/api/v1/ledger',
+        {
+          type: 'wallet',
+          provider: cash.id,
+          name: catalogName(cash, locale),
+          opening: '0',
+          date: today(),
+        },
+        crypto.randomUUID(),
+      );
+    } catch (e) {
+      setError(localError(e, c));
+    } finally {
+      setAddingWallet(false);
+    }
+  }
   const recognition = useRef<Recognition | null>(null);
   const heard = useRef('');
   useEffect(() => () => recognition.current?.abort(), []);
@@ -185,7 +231,9 @@ export function Smart({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoStart]);
 
-  const language = locale === 'bn' ? 'bn-BD' : 'en-BD';
+  // People speak to TakaFlow in Bangla, whatever language the screens are in.
+  // The Bangla recognizer also writes numbers and common English words.
+  const language = 'bn-BD';
 
   function finish(spoken: string) {
     const said = spoken.trim().slice(0, 4000);
@@ -379,7 +427,7 @@ export function Smart({
         aria-label={c.l('listening')}
       >
         <div className="tf-listen-top">
-          <span>{locale === 'bn' ? 'বাংলা' : 'English'}</span>
+          <span>বাংলা</span>
           <button type="button" onClick={cancel} aria-label={c.l('closeVoice')}>
             <X size={20} aria-hidden="true" />
           </button>
@@ -388,7 +436,7 @@ export function Smart({
           {stage === 'reading' ? c.l('understanding') : c.l('speakNaturally')}
         </p>
         <p className="tf-listen-words">
-          {interim || text || c.l('speechExample')}
+          {interim || text || voiceExamples[1]}
         </p>
         {stage === 'listening' && (
           <>
@@ -527,7 +575,31 @@ export function Smart({
             })}
           </ol>
           {error && <Notice kind="error">{error}</Notice>}
-          {!ready && <p className="tf-review-need">{c.l('needsDetail')}</p>}
+          {!hasWallet ? (
+            <div className="tf-need-wallet">
+              <WalletIcon size={22} aria-hidden="true" />
+              <p>{c.l('needWalletFirst')}</p>
+              <button
+                type="button"
+                className="primary"
+                disabled={addingWallet}
+                onClick={() => void addCashWallet()}
+              >
+                {c.l('addCashWallet')}
+              </button>
+            </div>
+          ) : (
+            !ready && (
+              <p className="tf-review-need">
+                {[
+                  rows.some((row) => !row.wallet) && c.l('pickWallet'),
+                  rows.some((row) => !row.category) && c.l('pickCategory'),
+                ]
+                  .filter(Boolean)
+                  .join(' · ') || c.l('needsDetail')}
+              </p>
+            )
+          )}
           <button
             type="button"
             className="primary tf-cta"
@@ -552,7 +624,26 @@ export function Smart({
             <Microphone size={40} weight="fill" aria-hidden="true" />
           </button>
           <h2>{c.l('speakTransaction')}</h2>
-          <p>{c.l('speechExample')}</p>
+          <p>{c.l('voiceBanglaHint')}</p>
+          <div className="tf-voice-tips">
+            <span>{c.l('trySaying')}</span>
+            <ul>
+              {voiceExamples.map((example) => (
+                <li key={example}>
+                  <button
+                    type="button"
+                    lang="bn"
+                    onClick={() => {
+                      setText(example);
+                      void parse(example);
+                    }}
+                  >
+                    “{example}”
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
           {error && <Notice kind="error">{error}</Notice>}
           {!typing ? (
             <button

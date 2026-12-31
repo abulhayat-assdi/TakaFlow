@@ -7,6 +7,9 @@ import { chromium } from 'playwright';
 
 const out = process.argv[2] || '/tmp/shots';
 const only = process.argv[3] || '';
+// THEME=dark takes the same pictures in dark mode.
+const theme = process.env.THEME || 'light';
+const { parseSmart } = await import('../apps/api/src/smart.ts').catch(() => ({ parseSmart: null }));
 mkdirSync(out, { recursive: true });
 const port = 5191;
 const origin = 'http://127.0.0.1:' + port;
@@ -83,13 +86,18 @@ async function shoot(browser, data, name, viewport) {
   page.on('pageerror', (e) => console.error(name, 'pageerror', e.message));
   await page.addInitScript((s) => {
     localStorage.setItem('takaflow.locale', s.locale);
-  }, { locale: data.profile.locale });
+    localStorage.setItem('takaflow.theme', s.theme);
+  }, { locale: data.profile.locale, theme });
   await page.route('https://auth.example.test/**', (route) => {
     const path = new URL(route.request().url()).pathname;
     return route.fulfill({ json: path.endsWith('/token') ? session : { user } });
   });
   await page.route(origin + '/api/**', (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (path === '/api/v1/smart' && parseSmart) {
+      const body = route.request().postDataJSON() ?? {};
+      return route.fulfill({ json: { items: parseSmart(String(body.text ?? '')), date: new Date().toISOString().slice(0, 10) } });
+    }
     const json = {
       '/api/v1/workspace': data, '/api/v1/transactions': data.transactions, '/api/v1/breakdown': data.monthlyBreakdown,
       '/api/v1/report': data.monthly, '/api/v1/access': { expires_at: null, checkout: true, price: '19900' }, '/api/v1/bills': [],
@@ -125,6 +133,12 @@ async function shoot(browser, data, name, viewport) {
     await shotListen(page, `${out}/${name}-${String(i).padStart(2, '0')}-listening.png`);
     await page.evaluate(() => { window.scrollTo(0, 0); (document.activeElement)?.blur?.(); });
     await shot(`${String(i).padStart(2, '0')}-${label}`);
+    const tip = page.locator('.tf-voice-tips button').nth(1);
+    if (await tip.count()) {
+      await tip.click();
+      await page.waitForTimeout(700);
+      await shot(`${String(i).padStart(2, '0')}-review`);
+    }
   }
   await page.close();
 }
@@ -133,8 +147,8 @@ try {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/tmp/chromium', args: ['--no-sandbox', '--no-zygote', '--disable-gpu'] });
   for (const [data, label] of [[full, 'full'], [empty, 'empty']]) {
     if (only && only !== label) continue;
-    await shoot(browser, data, `${label}-desktop`, { width: 1440, height: 900 });
-    await shoot(browser, data, `${label}-phone`, { width: 390, height: 844 });
+    await shoot(browser, data, `${theme === "dark" ? "dark-" : ""}${label}-desktop`, { width: 1440, height: 900 });
+    await shoot(browser, data, `${theme === "dark" ? "dark-" : ""}${label}-phone`, { width: 390, height: 844 });
   }
   await browser.close();
 } finally { server.kill(); }

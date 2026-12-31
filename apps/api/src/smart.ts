@@ -87,6 +87,8 @@ for (const [w, n] of Object.entries({
 }))
   multipliers[nfc(w)] = n;
 const currency = re('^(?:টাকা|টাকার|টাকায়|টাকাই|tk|taka|৳|bdt)$');
+/** Speech engines often hear "taka" as the city: only right after a number. */
+const heardAsTaka = re('^(?:dhaka|ঢাকা|ঢাকার|টাকে)$');
 const caseEnding = re('(?:ে|য়|র|ও|ই|টা)$', 'u');
 const punctuation = /[.,!?।"“”']+$/u;
 
@@ -180,8 +182,9 @@ export function amountsIn(text: string) {
       i = j;
       continue;
     }
+    const unit = currency.test(next) || heardAsTaka.test(next);
     const taka =
-      currency.test(next) ||
+      unit ||
       /^৳/.test(words[i]!) ||
       takaSuffix.test(words[j - 1]!.replace(punctuation, ''));
     const value = total + current;
@@ -189,7 +192,7 @@ export function amountsIn(text: string) {
       found.push({
         value,
         start: i,
-        end: taka && currency.test(next) ? j + 1 : j,
+        end: unit ? j + 1 : j,
         taka,
       });
     i = j;
@@ -235,10 +238,12 @@ const topics: [RegExp, string][] = [
   [re('উপহার|গিফট|gift'), 'gift'],
 ];
 const filler = re(
-  '^(?:আজ|আজকে|গতকাল|কাল|সকালে|দুপুরে|বিকেলে|সন্ধ্যায়|রাতে|আর|এবং|তারপর|দিয়ে|দিয়া|থেকে|খরচ|করলাম|করেছি|দিলাম|দিয়েছি|হলো|হল|গেল|গেছে|লাগল|লাগলো|লেগেছে|i|spent|paid|on|for|and|then|today|yesterday|the|a|in|with|from)$',
+  '^(?:আমি|আমার|আমরা|আজ|আজকে|গতকাল|কাল|সকালে|দুপুরে|বিকেলে|সন্ধ্যায়|রাতে|আর|এবং|তারপর|দিয়ে|দিয়া|থেকে|খরচ|করলাম|করেছি|করছি|দিলাম|দিয়েছি|পেয়েছি|পেলাম|কিনলাম|কিনেছি|খেলাম|খেয়েছি|বাবদ|জন্য|হলো|হল|গেল|গেছে|লাগল|লাগলো|লেগেছে|i|spent|paid|on|for|and|then|today|yesterday|the|a|in|with|from)$',
 );
 const keepWallet = re('ভাড়া|বিল|bill');
 const locative = re('^(.{2,}?)(?:য়|তে)$', 'u');
+// "খাবারে", "লাঞ্চে": the -e case ending on a noun that ends in a consonant.
+const eCase = re('^(.{2,}[ক-হড়ঢ়য়])ে$', 'u');
 
 function clean(words: string[]) {
   return words
@@ -250,7 +255,7 @@ function clean(words: string[]) {
         !currency.test(w) &&
         !(walletHints.some(([p]) => p.test(w)) && !keepWallet.test(w)),
     )
-    .map((w) => w.replace(locative, '$1'))
+    .map((w) => w.replace(locative, '$1').replace(eCase, '$1'))
     .join(' ')
     .trim();
 }

@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Bell,
+  Moon,
+  Sun,
   BookOpenText,
   ChartPieSlice,
   CheckCircle,
@@ -47,6 +49,8 @@ import './live.css';
 import './customer.css';
 import './v3.css';
 import './v4.css';
+import './dark.css';
+import { useTheme } from './theme';
 
 const tabs = [
   'overview',
@@ -103,6 +107,7 @@ function Customer({
       : 'overview',
   );
   const [more, setMore] = useState(false);
+  const { theme, toggle: toggleTheme } = useTheme();
   const [entryStart, setEntryStart] = useState<Intent>('expense');
   const [voice, setVoice] = useState(0);
   const [toast, setToast] = useState('');
@@ -349,6 +354,18 @@ function Customer({
             lang={locale === 'en' ? 'bn' : 'en'}
           >
             {locale === 'en' ? 'বাংলা' : 'English'}
+          </button>
+          <button
+            className="tf-icon-button tf-theme-button"
+            onClick={toggleTheme}
+            aria-label={c.l(theme === 'dark' ? 'lightMode' : 'darkMode')}
+            title={c.l(theme === 'dark' ? 'lightMode' : 'darkMode')}
+          >
+            {theme === 'dark' ? (
+              <Sun size={20} aria-hidden="true" />
+            ) : (
+              <Moon size={20} aria-hidden="true" />
+            )}
           </button>
           <button
             className="tf-icon-button"
@@ -641,6 +658,7 @@ function Access({
 }
 export default function LiveApp() {
   const { locale, toggle } = useSaasLocale();
+  const { theme, toggle: toggleTheme } = useTheme();
   const c = liveCopy(locale);
   const admin =
     location.pathname === '/admin' || location.pathname.startsWith('/admin/');
@@ -665,6 +683,17 @@ export default function LiveApp() {
           TakaFlow
         </a>
         <div className="header-actions">
+          <button
+            className="tf-theme-button"
+            onClick={toggleTheme}
+            aria-label={c.l(theme === 'dark' ? 'lightMode' : 'darkMode')}
+          >
+            {theme === 'dark' ? (
+              <Sun size={16} aria-hidden="true" />
+            ) : (
+              <Moon size={16} aria-hidden="true" />
+            )}
+          </button>
           <button onClick={toggle} lang={locale === 'en' ? 'bn' : 'en'}>
             <Globe size={16} aria-hidden="true" />
             {locale === 'en' ? 'বাংলা' : 'English'}

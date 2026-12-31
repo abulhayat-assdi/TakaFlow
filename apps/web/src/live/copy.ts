@@ -4,6 +4,21 @@ import { translator, type TextKey } from '../demo/locale';
 import type { Locale } from '../../../../packages/shared/src/money';
 const pairs = {
   month: ['Month', 'মাস'],
+  darkMode: ['Dark mode', 'ডার্ক মোড'],
+  lightMode: ['Light mode', 'লাইট মোড'],
+  addCashWallet: ['Add a cash wallet', 'হাতের টাকা ওয়ালেট যোগ করুন'],
+  needWalletFirst: [
+    'You have no wallet yet. Add one so this entry has a place to go.',
+    'আপনার এখনো কোনো ওয়ালেট নেই। এন্ট্রিটা রাখার জন্য একটা ওয়ালেট যোগ করুন।',
+  ],
+  pickWallet: ['Choose a wallet', 'ওয়ালেট বেছে নিন'],
+  pickCategory: ['Choose a category', 'ক্যাটাগরি বেছে নিন'],
+  voiceBangla: ['Speak in Bangla', 'বাংলায় বলুন'],
+  voiceBanglaHint: [
+    'Tap the microphone and say it in Bangla: what, how much, and from which wallet.',
+    'মাইকে চাপ দিয়ে বাংলায় বলুন: কী, কত টাকা, আর কোন ওয়ালেট থেকে।',
+  ],
+  trySaying: ['Try saying', 'এভাবে বলতে পারেন'],
   last7: ['Spending, last 7 days', 'গত ৭ দিনের খরচ'],
   savedMonth: ['Saved this month', 'এই মাসে জমেছে'],
   getStarted: ['Get set up in 3 steps', '৩ ধাপে শুরু করুন'],

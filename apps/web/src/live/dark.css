@@ -1,0 +1,183 @@
+/* TakaFlow dark mode. The same plum & marigold, on a deep aubergine night.
+   Every surface reads from the tokens, so most of the work is here. */
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  background: #120a18;
+}
+:root[data-theme='dark'] body {
+  background: #120a18;
+  color: #f3eef7;
+}
+:root[data-theme='dark'] .live-root {
+  --bg: #120a18;
+  --card: #1d1326;
+  --field: #241930;
+  --hover: #2a1e37;
+  --ink: #f3eef7;
+  --ink-2: #cbbfd6;
+  --ink-3: #9b8daa;
+  --hair: #2d2139;
+  --line: #3a2c48;
+  --track: #2d2139;
+  --plum-soft: #2c1c3a;
+  --accent-ink: #d7b6ef;
+  --accent-ink-2: #c39be0;
+  --marigold-soft: #3a2a14;
+  --jade: #2fbf8a;
+  --jade-soft: #11302a;
+  --coral: #f2705c;
+  --coral-soft: #3a1a18;
+  --sky: #5d9bf0;
+  --sky-soft: #142a45;
+  --c1: #b48ad0;
+  --c6: #6b4a86;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 30px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 18px 40px rgb(0 0 0 / 0.5);
+  --button-text: var(--ink);
+  --button-border: var(--line);
+  --pata: #2fbf8a;
+  --morich: #f2705c;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Fields and plain buttons */
+:root[data-theme='dark'] .live-root :is(input, select, textarea) {
+  background-color: var(--field);
+  color: var(--ink);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .live-root :is(input, textarea)::placeholder {
+  color: var(--ink-3);
+}
+:root[data-theme='dark'] .live-root option {
+  background: var(--card);
+  color: var(--ink);
+}
+:root[data-theme='dark']
+  .live-root
+  .live-content
+  :is(input:not([type='radio'], [type='checkbox']), select, textarea):focus {
+  background: var(--hover);
+}
+:root[data-theme='dark'] .live-root input[type='date']::-webkit-calendar-picker-indicator,
+:root[data-theme='dark'] .live-root input[type='month']::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+}
+:root[data-theme='dark']
+  .live-root
+  button:not(.primary, .danger, .tf-wallet, .tf-smart-mic, .tf-listen-stop) {
+  border-color: var(--line);
+}
+
+/* Header outside the app (sign-in page) */
+:root[data-theme='dark'] .live-root .live-header {
+  background: var(--card);
+  border-color: var(--hair);
+}
+:root[data-theme='dark'] .live-root .live-brand {
+  color: var(--ink);
+}
+
+/* Top bar */
+:root[data-theme='dark'] .live-root :is(.tf-lang, .tf-icon-button) {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+/* Segmented controls and chips */
+:root[data-theme='dark'] .live-root :is(.live-choice-bar, .tf-segment) {
+  background: var(--field);
+}
+:root[data-theme='dark'] .live-root .live-choice-bar button[aria-pressed='true'],
+:root[data-theme='dark'] .live-root .tf-segment button[aria-pressed='true'] {
+  background: var(--hover);
+  color: var(--ink);
+}
+:root[data-theme='dark'] .live-root :is(.tf-chips, .tf-intents) button:not([aria-pressed='true'], [aria-checked='true']),
+:root[data-theme='dark'] .live-root .live-content > .actions:first-child button:not([aria-pressed='true'], [aria-current]) {
+  background: var(--card);
+  color: var(--ink-2);
+}
+:root[data-theme='dark'] .live-root .tf-chips button[aria-pressed='true'] {
+  background: #6b3f85;
+  border-color: #6b3f85;
+}
+
+/* Notices */
+:root[data-theme='dark'] .live-root :is(.notice, .saas-notice) {
+  background: var(--sky-soft);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+/* Hero, wallet cards and plan stay as they are; their badges need a lift */
+:root[data-theme='dark'] .live-root .tf-hero {
+  box-shadow: 0 0 0 1px #3a2647, var(--shadow-lg);
+}
+:root[data-theme='dark'] .live-root .tf-wallet-add {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+
+/* Action tiles, list icons and topic marks */
+:root[data-theme='dark'] .live-root .tf-topic {
+  filter: saturate(1.1) brightness(1.05);
+}
+:root[data-theme='dark'] .live-root nav.tf-actions button {
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* Charts */
+:root[data-theme='dark'] .live-root .tf-columns .tf-column:not([data-last]) i {
+  background: rgb(255 255 255 / 0.22);
+}
+
+/* Settings: plain links */
+:root[data-theme='dark'] .live-root a {
+  color: var(--accent-ink);
+}
+
+/* Phone tab bar */
+:root[data-theme='dark'] .live-root .live-mobile-nav.tf-tabbar {
+  background: rgb(29 19 38 / 0.92);
+  border-color: var(--hair);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.5);
+}
+:root[data-theme='dark'] .live-root .live-mobile-nav button {
+  color: var(--ink-3);
+}
+:root[data-theme='dark'] .live-root .live-mobile-nav button[aria-current='page'] {
+  color: var(--ink);
+}
+
+/* Menu sheet and dialogs */
+:root[data-theme='dark'] .live-root :is(dialog, .modal, .sheet, .tf-sheet, [role='dialog']:not(.tf-listen)) {
+  background: var(--card);
+  color: var(--ink);
+}
+
+/* Review of a voice entry */
+:root[data-theme='dark'] .live-root .tf-review p.tf-review-need {
+  color: var(--marigold);
+}
+
+/* Theme button */
+.live-root .tf-theme-button {
+  display: inline-grid;
+  place-items: center;
+}
+
+:root[data-theme='dark'] .live-root .saas-notice.error {
+  background: var(--coral-soft);
+  color: #ffd2ca;
+}
+:root[data-theme='dark'] .live-root .saas-notice.success {
+  background: var(--jade-soft);
+  color: #bdf0da;
+}
