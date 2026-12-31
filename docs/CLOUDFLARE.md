@@ -36,8 +36,9 @@ here changes it.
    SSLCOMMERZ or the three AI values only when enabling those features.
 
 Public values live in `wrangler.jsonc` (`vars`) and `.env.cloudflare`.
-If the Worker's address is not `https://takaflow.mohammadabulhayatt.workers.dev`, change it in
-`vars` and push.
+The app's address is `https://takaflow.amarghor.bd` (a Cloudflare custom domain set in
+`routes`); `https://takaflow.mohammadabulhayatt.workers.dev` keeps working too. If the address
+changes, change `routes` and `vars` and push.
 
 ## 3. Supabase Auth
 

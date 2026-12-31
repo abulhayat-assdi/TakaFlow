@@ -9,6 +9,8 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  // The app's own address. The workers.dev address keeps working as a fallback.
+  "routes": [{ "pattern": "takaflow.amarghor.bd", "custom_domain": true }],
   "preview_urls": false,
   "observability": { "enabled": true },
   // Runs the API close to the database, so each request's several queries stay fast.
@@ -34,11 +36,11 @@
   ],
   "vars": {
     "NODE_ENV": "production",
-    "PUBLIC_APP_URL": "https://takaflow.mohammadabulhayatt.workers.dev",
-    "PUBLIC_API_URL": "https://takaflow.mohammadabulhayatt.workers.dev",
-    "ALLOWED_ORIGINS": "https://takaflow.mohammadabulhayatt.workers.dev",
+    "PUBLIC_APP_URL": "https://takaflow.amarghor.bd",
+    "PUBLIC_API_URL": "https://takaflow.amarghor.bd",
+    "ALLOWED_ORIGINS": "https://takaflow.amarghor.bd,https://takaflow.mohammadabulhayatt.workers.dev",
     "SUPABASE_URL": "https://pgvwokgihfufsrzgbfll.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_QaG8L54azRDzSEXtz5shwg_F4ZU8bJb",
-    "AUTH_RECOVERY_URL": "https://takaflow.mohammadabulhayatt.workers.dev/",
+    "AUTH_RECOVERY_URL": "https://takaflow.amarghor.bd/",
   },
 }
