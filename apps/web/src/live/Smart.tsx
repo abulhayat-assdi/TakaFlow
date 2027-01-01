@@ -435,9 +435,7 @@ export function Smart({
         <p className="tf-listen-hint" aria-live="polite">
           {stage === 'reading' ? c.l('understanding') : c.l('speakNaturally')}
         </p>
-        <p className="tf-listen-words">
-          {interim || text || voiceExamples[1]}
-        </p>
+        <p className="tf-listen-words">{interim || text || voiceExamples[1]}</p>
         {stage === 'listening' && (
           <>
             <span className="tf-listen-clock">{clock}</span>

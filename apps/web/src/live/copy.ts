@@ -4,6 +4,28 @@ import { translator, type TextKey } from '../demo/locale';
 import type { Locale } from '../../../../packages/shared/src/money';
 const pairs = {
   month: ['Month', 'মাস'],
+  allWallets: ['All wallets', 'সব ওয়ালেট'],
+  walletSettings: ['Wallet settings', 'ওয়ালেট সেটিংস'],
+  walletSettingsHint: [
+    'Change the name, the bank or mobile service, the card or number, and the opening balance. Your balance updates as soon as you save.',
+    'নাম, ব্যাংক বা মোবাইল ব্যাংকিং, কার্ড বা নম্বর আর শুরুর ব্যালান্স বদলান। সেভ করলেই ব্যালান্স ঠিক হয়ে যাবে।',
+  ],
+  saveChanges: ['Save changes', 'পরিবর্তন সেভ করুন'],
+  nameAndProvider: ['Name and provider', 'নাম ও প্রতিষ্ঠান'],
+  openingHint: [
+    'The money this wallet held when you started. If you typed it wrong, fix it here; entries after it stay as they are.',
+    'শুরুতে এই ওয়ালেটে যত টাকা ছিল। ভুল লিখে থাকলে এখানে ঠিক করুন; পরের এন্ট্রিগুলো যেমন আছে তেমনই থাকবে।',
+  ],
+  archiveHint: [
+    'An empty wallet can be put away. It stays in your history.',
+    'খালি ওয়ালেট সরিয়ে রাখা যায়। আগের হিসাবে সেটা থেকে যাবে।',
+  ],
+  settingsShort: ['Settings', 'সেটিংস'],
+  walletsInSettings: ['Your wallets', 'আপনার ওয়ালেট'],
+  walletsInSettingsHint: [
+    'Rename a wallet, change its bank, card or number, or fix its opening balance.',
+    'ওয়ালেটের নাম, ব্যাংক, কার্ড বা নম্বর বদলান, কিংবা শুরুর ব্যালান্স ঠিক করুন।',
+  ],
   darkMode: ['Dark mode', 'ডার্ক মোড'],
   lightMode: ['Light mode', 'লাইট মোড'],
   addCashWallet: ['Add a cash wallet', 'হাতের টাকা ওয়ালেট যোগ করুন'],

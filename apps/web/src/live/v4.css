@@ -2057,3 +2057,245 @@
     font-size: 14px;
   }
 }
+
+/* ===== Wallet settings ===== */
+.live-root .tf-wallet .wallet-card-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.live-root .tf-wallet-settings {
+  display: grid;
+  gap: 18px;
+  max-width: 860px;
+}
+.live-root button.tf-back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink-2);
+  font-weight: 600;
+  box-shadow: none;
+}
+.live-root .tf-settings-head {
+  display: grid;
+  grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+  gap: 22px;
+  align-items: center;
+}
+.live-root .tf-settings-head h2 {
+  margin: 0 0 6px;
+  font-size: 1.5rem;
+}
+.live-root .tf-settings-head p {
+  margin: 0;
+  max-width: 48ch;
+  color: var(--ink-2);
+}
+.live-root .tf-settings-head .tf-wallet {
+  min-height: 170px;
+}
+.live-root .tf-settings-block {
+  display: grid;
+  gap: 12px;
+  padding: 20px 22px;
+  border: 1.5px solid var(--hair);
+  border-radius: 20px;
+  background: var(--field);
+}
+.live-root .tf-settings-block h3 {
+  margin: 0;
+  font-size: 1.02rem;
+}
+.live-root .tf-settings-block p.tf-muted {
+  margin: -4px 0 0;
+}
+.live-root .tf-wallet-settings > .saas-form {
+  gap: 16px;
+}
+.live-root .tf-settings-danger {
+  background: var(--card);
+  border-style: dashed;
+}
+.live-root .tf-settings-danger .saas-form {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+@media (max-width: 760px) {
+  .live-root .tf-settings-head {
+    grid-template-columns: 1fr;
+  }
+  .live-root .tf-settings-block {
+    padding: 16px;
+  }
+}
+
+/* Settings page: wallet list */
+.live-root .tf-settings-wallets {
+  margin: 0 0 18px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  list-style: none;
+}
+.live-root .tf-settings-wallets li + li {
+  border-top: 1px solid var(--hair);
+}
+.live-root .tf-settings-wallets button.tf-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  text-align: start;
+  box-shadow: none;
+}
+.live-root .tf-settings-wallets button.tf-row:hover {
+  background: var(--hover);
+}
+.live-root .tf-settings-wallets .tf-row-text strong {
+  display: block;
+}
+.live-root .tf-settings-wallets .tf-row-text small {
+  color: var(--ink-3);
+}
+.live-root .tf-settings-wallets svg:last-child {
+  color: var(--ink-3);
+}
+.live-root .tf-plus {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--line);
+  color: var(--accent-ink-2);
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+.live-root .tf-wallets.tf-settings-card {
+  display: block;
+  overflow: visible;
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== Polish pass: softer depth, calmer fields, a warmer page ===== */
+.live-root .live-workspace .tf-content {
+  position: relative;
+}
+:root:not([data-theme='dark']) .live-root:not(.live-anonymous) {
+  background:
+    radial-gradient(1200px 520px at 85% -10%, rgb(242 169 59 / 0.1), transparent 60%),
+    radial-gradient(900px 480px at 30% -20%, rgb(122 79 147 / 0.1), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+}
+.live-root .live-content :is(.panel, .saas-form, .tf-card),
+.live-root :is(.tf-kpi, .tf-split-side, .tf-smart-start, .tf-review, .tf-settings-wallets) {
+  border-radius: 24px;
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px rgb(34 16 47 / 0.04),
+    0 12px 32px -12px rgb(34 16 47 / 0.14);
+}
+:root[data-theme='dark'] .live-root .live-content :is(.panel, .saas-form, .tf-card),
+:root[data-theme='dark'] .live-root :is(.tf-kpi, .tf-split-side, .tf-smart-start, .tf-review, .tf-settings-wallets) {
+  border: 1px solid var(--hair);
+  box-shadow: 0 12px 32px -14px rgb(0 0 0 / 0.6);
+}
+.live-root .live-content :is(input:not([type='radio'], [type='checkbox']), select, textarea) {
+  min-height: 50px;
+  border-radius: 14px;
+  border-color: transparent;
+  background: var(--field);
+  box-shadow: inset 0 0 0 1.5px var(--hair);
+}
+.live-root .live-content :is(input:not([type='radio'], [type='checkbox']), select, textarea):hover {
+  box-shadow: inset 0 0 0 1.5px var(--line);
+}
+.live-root .live-content :is(input:not([type='radio'], [type='checkbox']), select, textarea):focus {
+  border-color: transparent;
+  box-shadow:
+    inset 0 0 0 2px var(--plum-500),
+    0 0 0 4px rgb(122 79 147 / 0.14);
+}
+.live-root .live-content .saas-form > button:not(.auth-link, .secondary, .danger),
+.live-root .live-content button.primary {
+  min-height: 48px;
+  padding-inline: 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #5a2d70 0%, var(--plum) 60%, #2a1236 100%);
+  box-shadow:
+    0 10px 22px -10px rgb(58 29 71 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+.live-root .live-content .saas-form > button:not(.auth-link, .secondary, .danger):hover:enabled,
+.live-root .live-content button.primary:hover:enabled {
+  transform: translateY(-1px);
+  box-shadow:
+    0 14px 26px -10px rgb(58 29 71 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+:root[data-theme='dark'] .live-root .live-content .saas-form > button:not(.auth-link, .secondary, .danger),
+:root[data-theme='dark'] .live-root .live-content button.primary {
+  background: linear-gradient(135deg, #8a52a8 0%, #6b3f85 55%, #4d2860 100%);
+}
+.live-root .live-content h1,
+.live-root .tf-title,
+.live-root .live-customer-title {
+  letter-spacing: -0.01em;
+}
+@media (min-width: 768px) {
+  .live-root .live-workspace .tf-rail button[aria-current='page'] {
+    background: linear-gradient(90deg, rgb(242 169 59 / 0.22), rgb(255 255 255 / 0.06));
+    box-shadow: inset 3px 0 0 var(--marigold);
+  }
+}
+.live-root nav.tf-actions button {
+  border-radius: 20px;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.live-root nav.tf-actions button:hover {
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-root nav.tf-actions button:hover,
+  .live-root .live-content button.primary:hover:enabled,
+  .live-root .live-content .saas-form > button:hover:enabled {
+    transform: none;
+  }
+}
+.live-root .tf-settings-card .tf-wallet {
+  width: 100%;
+}
+@media (max-width: 767px) {
+  /* Each choice keeps its words on one line; on very narrow phones the
+     choices move to a second row instead of squeezing into each other. */
+  .live-root .live-content .live-choice-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .live-root .live-content .live-choice-bar button {
+    flex: 1 1 auto;
+    min-width: max-content;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+}

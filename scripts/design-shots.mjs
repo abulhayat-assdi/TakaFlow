@@ -44,7 +44,7 @@ const full = {
   profile: { display_name: 'আবুল হায়াত', locale: 'bn', contact_email: user.email, deletion_requested_at: null },
   wallets: [
     { id: uid(400), name: 'হাতের টাকা', balance: '1250000', archived: false, provider_id: providers[0].id, type: 'cash', card_last_four: null, mobile_number: null },
-    { id: uid(401), name: 'বিকাশ', balance: '825000', archived: false, provider_id: providers[1].id, type: 'mobile', card_last_four: null, mobile_number: '01711000000' },
+    { id: uid(401), name: 'বিকাশ', balance: '825000', archived: false, provider_id: providers[1].id, type: 'mobile', card_last_four: null, mobile_number: '01711000000', opening: '500000', opening_date: '2026-12-01' },
     { id: uid(402), name: 'নগদ', balance: '310000', archived: false, provider_id: providers[2].id, type: 'mobile', card_last_four: null, mobile_number: '01811000000' },
     { id: uid(403), name: 'ডাচ-বাংলা', balance: '2200000', archived: false, provider_id: providers[4].id, type: 'bank', card_last_four: '4821', mobile_number: null },
   ],
@@ -133,6 +133,13 @@ async function shoot(browser, data, name, viewport) {
     await shotListen(page, `${out}/${name}-${String(i).padStart(2, '0')}-listening.png`);
     await page.evaluate(() => { window.scrollTo(0, 0); (document.activeElement)?.blur?.(); });
     await shot(`${String(i).padStart(2, '0')}-${label}`);
+    const gear = page.locator('.tf-wallets .wallet-card-actions button').nth(1);
+    if (await gear.count()) {
+      await gear.click();
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement?.blur?.(); });
+      await shot(`${String(i).padStart(2, '0')}-wallet-settings`);
+    }
     const tip = page.locator('.tf-voice-tips button').nth(1);
     if (await tip.count()) {
       await tip.click();
@@ -147,8 +154,8 @@ try {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/tmp/chromium', args: ['--no-sandbox', '--no-zygote', '--disable-gpu'] });
   for (const [data, label] of [[full, 'full'], [empty, 'empty']]) {
     if (only && only !== label) continue;
-    await shoot(browser, data, `${theme === "dark" ? "dark-" : ""}${label}-desktop`, { width: 1440, height: 900 });
-    await shoot(browser, data, `${theme === "dark" ? "dark-" : ""}${label}-phone`, { width: 390, height: 844 });
+    if (!process.env.PHONE_WIDTH) await shoot(browser, data, `${theme === "dark" ? "dark-" : ""}${label}-desktop`, { width: 1440, height: 900 });
+    await shoot(browser, data, `${theme === "dark" ? "dark-" : ""}${label}-phone`, { width: Number(process.env.PHONE_WIDTH || 390), height: 844 });
   }
   await browser.close();
 } finally { server.kill(); }

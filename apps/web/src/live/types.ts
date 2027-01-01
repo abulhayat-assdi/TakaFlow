@@ -33,6 +33,8 @@ export type Wallet = {
   type: string;
   card_last_four: string | null;
   mobile_number: string | null;
+  opening?: string;
+  opening_date?: string | null;
 };
 export type Workspace = {
   decimals: boolean;

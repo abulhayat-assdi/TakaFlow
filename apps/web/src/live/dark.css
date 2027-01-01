@@ -181,3 +181,19 @@
   background: var(--jade-soft);
   color: #bdf0da;
 }
+:root[data-theme='dark'] .live-root .tf-settings-block .live-choice-bar {
+  background: var(--card);
+}
+:root[data-theme='dark'] .live-root .provider-choice {
+  background: var(--card);
+  border-color: var(--line);
+}
+:root[data-theme='dark'] .live-root .provider-choice:has(input:checked) {
+  border-color: #b48ad0;
+  background: var(--plum-soft);
+  box-shadow: 0 0 0 3px rgb(180 138 208 / 0.18);
+}
+:root[data-theme='dark'] .live-root .provider-choice:has(input:checked)::after {
+  background: #b48ad0;
+  color: #1d1326;
+}

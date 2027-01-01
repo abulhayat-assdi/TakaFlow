@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   Bell,
+  CaretRight,
   Moon,
   Sun,
   BookOpenText,
@@ -43,6 +44,7 @@ import {
 import { Smart, OfflineText } from './Smart';
 import type { Workspace } from './types';
 import { Home } from './Home';
+import { ProviderLogo } from './brand';
 import type { Intent } from './Finance';
 import { Privacy } from './Privacy';
 import './live.css';
@@ -116,7 +118,9 @@ function Customer({
     const timer = setTimeout(() => setToast(''), 4000);
     return () => clearTimeout(timer);
   }, [toast]);
+  const [walletOpen, setWalletOpen] = useState<{ id: string; n: number }>();
   function navigate(next: Tab) {
+    if (next !== 'wallets') setWalletOpen(undefined);
     setTab(next);
     setMore(false);
     if (next !== tab) window.scrollTo(0, 0);
@@ -171,7 +175,13 @@ function Customer({
   const w = workspace;
   const p: FinanceProps = { w, c, locale, token, send, user: session.user.id };
   const views: Record<Exclude<Tab, 'overview'>, () => React.ReactNode> = {
-    wallets: () => <Wallets {...p} />,
+    wallets: () => (
+      <Wallets
+        {...p}
+        key={walletOpen ? `${walletOpen.id}-${walletOpen.n}` : 'all'}
+        openId={walletOpen?.id}
+      />
+    ),
     manual: () => <Entry key={entryStart} {...p} start={entryStart} />,
     transactions: () => <History {...p} />,
     smart: () => (
@@ -223,6 +233,54 @@ function Customer({
               value={w.profile.display_name}
             />
           </Form>
+          <h2 className="tf-h2">{c.l('walletsInSettings')}</h2>
+          <p className="tf-muted">{c.l('walletsInSettingsHint')}</p>
+          <ul className="tf-list tf-settings-wallets">
+            {w.wallets.map((wallet) => (
+              <li key={wallet.id}>
+                <button
+                  type="button"
+                  className="tf-row"
+                  onClick={() => {
+                    navigate('wallets');
+                    setWalletOpen((o) => ({
+                      id: wallet.id,
+                      n: (o?.n ?? 0) + 1,
+                    }));
+                  }}
+                >
+                  <ProviderLogo
+                    provider={w.providers.find(
+                      (x) => x.id === wallet.provider_id,
+                    )}
+                    size={38}
+                  />
+                  <span className="tf-row-text">
+                    <strong>{wallet.name}</strong>
+                    <small>
+                      {displayMoney(wallet.balance, locale, w.decimals)}
+                    </small>
+                  </span>
+                  <CaretRight size={18} aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+            <li>
+              <button
+                type="button"
+                className="tf-row tf-row-add"
+                onClick={() => navigate('wallets')}
+              >
+                <span className="tf-plus" aria-hidden="true">
+                  +
+                </span>
+                <span className="tf-row-text">
+                  <strong>{c.t('createWallet')}</strong>
+                </span>
+                <CaretRight size={18} aria-hidden="true" />
+              </button>
+            </li>
+          </ul>
           <p className="tf-muted">
             <a href="/privacy">{c.b('privacy')}</a>
           </p>

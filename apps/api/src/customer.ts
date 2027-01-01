@@ -42,8 +42,15 @@ export async function loadFinance(db: PoolClient, user: string) {
     await owned(
       'select display_name,locale,contact_email,deletion_requested_at from public.profiles where user_id=$1',
     ),
-    await owned(`select a.id,a.name,w.provider_id,w.type,a.archived,d.card_last_four,d.mobile_number,coalesce(sum(l.amount_paisa),0)::text balance from public.wallets w
+    await owned(`select a.id,a.name,w.provider_id,w.type,a.archived,d.card_last_four,d.mobile_number,coalesce(sum(l.amount_paisa),0)::text balance,
+  coalesce(sum(l.amount_paisa) filter(where t.intent='opening_balance' and not exists(
+    select 1 from public.transactions r where r.user_id=t.user_id and r.reverses_id=t.id)),0)::text opening,
+  (select min(t2.local_date)::text from public.transactions t2 join public.ledger_entries l2 on (l2.user_id,l2.transaction_id)=(t2.user_id,t2.id)
+    where l2.user_id=a.user_id and l2.account_id=a.id and t2.intent='opening_balance'
+    and not exists(select 1 from public.transactions r2 where r2.user_id=t2.user_id and r2.reverses_id=t2.id)) opening_date
+  from public.wallets w
   join public.accounts a using(id,user_id) left join public.ledger_entries l on (a.user_id,a.id)=(l.user_id,l.account_id)
+  left join public.transactions t on (t.user_id,t.id)=(l.user_id,l.transaction_id)
   left join public.wallet_details d on (d.user_id,d.wallet_id)=(w.user_id,w.id)
   where a.user_id=$1 group by a.id,w.id,d.wallet_id order by a.name,a.id`),
     await history(db, user, { limit: 20 }),
@@ -121,6 +128,8 @@ export async function history(
  join public.accounts a on (a.user_id,a.id)=(l.user_id,l.account_id)
  left join public.categories c on (c.user_id,c.id)=(t.user_id,t.category_id)
  where t.user_id=$1 and ($2::date is null or (t.local_date,t.id)<($2,$3::uuid))
+ and not (t.intent='opening_balance' and exists(select 1 from public.transactions r where r.user_id=t.user_id and r.reverses_id=t.id))
+ and not (t.intent='reversal' and exists(select 1 from public.transactions o where o.user_id=t.user_id and o.id=t.reverses_id and o.intent='opening_balance'))
  and ($4::text is null or strpos(lower(t.note),lower($4))>0 or strpos(lower(c.name),lower($4))>0)
  and ($5::text is null or t.intent=$5) and ($6::date is null or t.local_date>=$6)
  and ($7::date is null or t.local_date<=$7)
@@ -235,6 +244,7 @@ export const mutation = z.discriminatedUnion('type', [
     type: z.literal('walletDetails'),
     id: z.uuid(),
     name: label,
+    provider: z.uuid().optional(),
     ...walletDetails,
   }),
   z.strictObject({
@@ -410,7 +420,28 @@ async function applyMutation(
         )
       ).rows[0];
       if (!wallet) throw new ApiError('NOT_FOUND', 404);
-      await saveWalletDetails(db, user, input.id, wallet, input);
+      let target: { kind: string; code: string } = wallet;
+      if (input.provider) {
+        // A wallet saved under the wrong bank or mobile service can be moved to the right one.
+        const p = (
+          await db.query(
+            'select code,kind from public.wallet_providers where id=$1 and active',
+            [input.provider],
+          )
+        ).rows[0] as { code: string; kind: string } | undefined;
+        if (!p) throw new ApiError('PROVIDER_UNAVAILABLE', 404);
+        const type = ['cash', 'bkash', 'nagad', 'rocket'].includes(p.code)
+          ? p.code
+          : p.kind === 'bank'
+            ? 'bank'
+            : 'custom';
+        await db.query(
+          'update public.wallets set provider_id=$3,type=$4 where user_id=$1 and id=$2',
+          [user, input.id, input.provider, type],
+        );
+        target = p;
+      }
+      await saveWalletDetails(db, user, input.id, target, input);
       await db.query(
         "update public.accounts set name=$3 where user_id=$1 and id=$2 and kind='wallet'",
         [user, input.id, input.name],

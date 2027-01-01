@@ -14,6 +14,8 @@ import { WalletCard } from './WalletCard';
 import { EmptyState, BudgetRow } from './Home';
 import { Donut, chartColors } from './charts';
 import {
+  ArrowLeft,
+  GearSix,
   BookOpenText,
   MagnifyingGlass,
   Target,
@@ -219,30 +221,246 @@ function walletIdentifier(form: FormData) {
   };
 }
 
-export function Wallets({ w, c, locale, send }: FinanceProps) {
+/** The bank, mobile service or cash choice, shared by adding and by wallet settings. */
+function ProviderPicker({
+  w,
+  c,
+  locale,
+  chosen,
+  setChosen,
+}: {
+  w: Workspace;
+  c: Copy;
+  locale: Locale;
+  chosen: string;
+  setChosen: (id: string) => void;
+}) {
   const active = w.providers.filter((provider) => provider.active !== false);
-  const initialProvider =
-    active.find((provider) => provider.kind === 'cash') ?? active[0];
-  const [kind, setKind] = useState(initialProvider?.kind ?? 'cash');
-  const [chosen, setChosen] = useState(initialProvider?.id ?? '');
+  const start =
+    active.find((provider) => provider.id === chosen)?.kind ??
+    active.find((provider) => provider.kind === 'cash')?.kind ??
+    'cash';
+  const [kind, setKind] = useState(start);
   const [query, setQuery] = useState('');
-  const [editing, setEditing] = useState<Wallet | null>(null);
-  const [walletDraft, setWalletDraft] = useState(0);
   const available = active.filter((provider) => provider.kind === kind);
   const visible = available.filter((provider) =>
     matchesProvider(provider, query),
   );
-  const selected = visible.find((provider) => provider.id === chosen);
-  const editingProvider = w.providers.find(
-    (provider) => provider.id === editing?.provider_id,
+  return (
+    <fieldset className="provider-fieldset">
+      <legend>{c.t('chooseProvider')}</legend>
+      <div
+        className="live-choice-bar"
+        role="group"
+        aria-label={c.l('providerType')}
+      >
+        {providerKinds.map((type) => (
+          <button
+            type="button"
+            key={type}
+            data-tone={providerTones[type]}
+            aria-pressed={kind === type}
+            disabled={!active.some((provider) => provider.kind === type)}
+            onClick={() => {
+              if (type === kind) return;
+              setKind(type);
+              setChosen('');
+              setQuery('');
+            }}
+          >
+            {c.t(type)}
+          </button>
+        ))}
+      </div>
+      {(kind === 'bank' || available.length > 8) && (
+        <Field label={c.l('providerSearch')}>
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </Field>
+      )}
+      {visible.length ? (
+        <div className="provider-picker">
+          {visible.map((provider) => (
+            <label className="provider-choice" key={provider.id}>
+              <input
+                type="radio"
+                name="provider"
+                value={provider.id}
+                checked={chosen === provider.id}
+                onChange={() => setChosen(provider.id)}
+                required
+              />
+              <WalletProviderMark provider={provider} />
+              <span>{catalogName(provider, locale)}</span>
+            </label>
+          ))}
+        </div>
+      ) : (
+        <p className="live-empty">{c.l('noProviders')}</p>
+      )}
+    </fieldset>
   );
-  const editingKind =
-    editingProvider?.kind ??
-    (editing?.type === 'bank'
-      ? 'bank'
-      : ['bkash', 'nagad', 'rocket'].includes(editing?.type ?? '')
-        ? 'mobile'
-        : undefined);
+}
+
+const paisaToTaka = (paisa: string) => {
+  const value = BigInt(paisa);
+  const sign = value < 0n ? '-' : '';
+  const abs = value < 0n ? -value : value;
+  const cents = abs % 100n;
+  return (
+    sign +
+    String(abs / 100n) +
+    (cents ? '.' + String(cents).padStart(2, '0') : '')
+  );
+};
+
+/**
+ * One wallet's settings: its name, which bank or mobile service it is, the
+ * card or number, and the opening balance, all fixable at any time.
+ */
+function WalletSettings({
+  w,
+  c,
+  locale,
+  send,
+  wallet,
+  onBack,
+}: FinanceProps & { wallet: Wallet; onBack: () => void }) {
+  const [chosen, setChosen] = useState(wallet.provider_id ?? '');
+  const provider = w.providers.find((item) => item.id === chosen);
+  const saved = w.providers.find((item) => item.id === wallet.provider_id);
+  const opening = wallet.opening ?? '0';
+  const openingDate = wallet.opening_date ?? today();
+  return (
+    <div className="tf-wallet-settings">
+      <button type="button" className="tf-back" onClick={onBack}>
+        <ArrowLeft size={18} aria-hidden="true" />
+        {c.l('allWallets')}
+      </button>
+      <div className="tf-settings-head">
+        <div className="tf-wallets tf-settings-card">
+          <WalletCard
+            wallet={wallet}
+            provider={saved}
+            locale={locale}
+            amount={displayMoney(wallet.balance, locale, w.decimals)}
+          />
+        </div>
+        <div>
+          <h2>{c.l('walletSettings')}</h2>
+          <p>{c.l('walletSettingsHint')}</p>
+        </div>
+      </div>
+      <Form
+        c={c}
+        button={c.l('saveChanges')}
+        disabled={!chosen}
+        submit={async (form) => {
+          await send('/api/v1/workspace', {
+            type: 'walletDetails',
+            id: wallet.id,
+            name: value(form, 'name'),
+            ...(chosen !== wallet.provider_id ? { provider: chosen } : {}),
+            ...walletIdentifier(form),
+          });
+          const nextOpening = amount(form.get('opening'), true);
+          const nextDate = value(form, 'openingDate') || openingDate;
+          if (
+            nextOpening !== opening ||
+            (opening !== '0' && nextDate !== openingDate)
+          )
+            await send(
+              '/api/v1/ledger',
+              {
+                type: 'opening',
+                wallet: wallet.id,
+                opening: nextOpening,
+                date: nextDate,
+              },
+              crypto.randomUUID(),
+            );
+        }}
+      >
+        <section className="tf-settings-block">
+          <h3>{c.l('nameAndProvider')}</h3>
+          <Input name="name" label={c.t('walletName')} value={wallet.name} />
+          <ProviderPicker
+            w={w}
+            c={c}
+            locale={locale}
+            chosen={chosen}
+            setChosen={setChosen}
+          />
+          <WalletIdentifier
+            key={chosen}
+            kind={provider?.kind}
+            code={provider?.code}
+            c={c}
+            wallet={wallet}
+          />
+        </section>
+        <section className="tf-settings-block">
+          <h3>{c.t('openingBalance')}</h3>
+          <p className="tf-muted">{c.l('openingHint')}</p>
+          <div className="form-columns">
+            <Input
+              name="opening"
+              label={c.t('openingBalance')}
+              value={paisaToTaka(opening)}
+            />
+            <Input
+              name="openingDate"
+              label={c.t('date')}
+              type="date"
+              value={openingDate}
+            />
+          </div>
+        </section>
+      </Form>
+      {(wallet.archived || wallet.balance === '0') && (
+        <section className="tf-settings-block tf-settings-danger">
+          <h3>{c.t(wallet.archived ? 'restore' : 'archive')}</h3>
+          <p className="tf-muted">{c.l('archiveHint')}</p>
+          <Form
+            c={c}
+            tone="secondary"
+            button={c.t(wallet.archived ? 'restore' : 'archive')}
+            submit={() =>
+              send('/api/v1/workspace', {
+                type: 'archiveWallet',
+                id: wallet.id,
+                archived: !wallet.archived,
+              })
+            }
+          />
+        </section>
+      )}
+    </div>
+  );
+}
+
+export function Wallets(props: FinanceProps & { openId?: string }) {
+  const { w, c, locale, send } = props;
+  const active = w.providers.filter((provider) => provider.active !== false);
+  const initialProvider =
+    active.find((provider) => provider.kind === 'cash') ?? active[0];
+  const [chosen, setChosen] = useState(initialProvider?.id ?? '');
+  const [openId, setOpenId] = useState<string | null>(props.openId ?? null);
+  const [walletDraft, setWalletDraft] = useState(0);
+  const selected = active.find((provider) => provider.id === chosen);
+  const open = w.wallets.find((wallet) => wallet.id === openId);
+  if (open)
+    return (
+      <WalletSettings
+        {...props}
+        key={open.id}
+        wallet={open}
+        onBack={() => setOpenId(null)}
+      />
+    );
 
   return (
     <>
@@ -282,23 +500,14 @@ export function Wallets({ w, c, locale, send }: FinanceProps) {
                 <small className="tf-wallet-flag">{c.t('archived')}</small>
               )}
               <div className="wallet-card-actions">
-                <button type="button" onClick={() => setEditing(wallet)}>
-                  {c.t('edit')}
+                <button
+                  type="button"
+                  aria-label={`${c.l('walletSettings')}: ${wallet.name}`}
+                  onClick={() => setOpenId(wallet.id)}
+                >
+                  <GearSix size={16} aria-hidden="true" />
+                  {c.l('settingsShort')}
                 </button>
-                {(wallet.archived || wallet.balance === '0') && (
-                  <Form
-                    c={c}
-                    tone="secondary"
-                    button={c.t(wallet.archived ? 'restore' : 'archive')}
-                    submit={() =>
-                      send('/api/v1/workspace', {
-                        type: 'archiveWallet',
-                        id: wallet.id,
-                        archived: !wallet.archived,
-                      })
-                    }
-                  />
-                )}
               </div>
             </WalletCard>
           ))}
@@ -326,61 +535,13 @@ export function Wallets({ w, c, locale, send }: FinanceProps) {
           setWalletDraft((draft) => draft + 1);
         }}
       >
-        <fieldset className="provider-fieldset">
-          <legend>{c.t('chooseProvider')}</legend>
-          <div
-            className="live-choice-bar"
-            role="group"
-            aria-label={c.l('providerType')}
-          >
-            {providerKinds.map((type) => (
-              <button
-                type="button"
-                key={type}
-                data-tone={providerTones[type]}
-                aria-pressed={kind === type}
-                disabled={!active.some((provider) => provider.kind === type)}
-                onClick={() => {
-                  if (type === kind) return;
-                  setKind(type);
-                  setChosen('');
-                  setQuery('');
-                }}
-              >
-                {c.t(type)}
-              </button>
-            ))}
-          </div>
-          {(kind === 'bank' || available.length > 8) && (
-            <Field label={c.l('providerSearch')}>
-              <input
-                type="search"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-              />
-            </Field>
-          )}
-          {visible.length ? (
-            <div className="provider-picker">
-              {visible.map((provider) => (
-                <label className="provider-choice" key={provider.id}>
-                  <input
-                    type="radio"
-                    name="provider"
-                    value={provider.id}
-                    checked={selected?.id === provider.id}
-                    onChange={() => setChosen(provider.id)}
-                    required
-                  />
-                  <WalletProviderMark provider={provider} />
-                  <span>{catalogName(provider, locale)}</span>
-                </label>
-              ))}
-            </div>
-          ) : (
-            <p className="live-empty">{c.l('noProviders')}</p>
-          )}
-        </fieldset>
+        <ProviderPicker
+          w={w}
+          c={c}
+          locale={locale}
+          chosen={chosen}
+          setChosen={setChosen}
+        />
         <div className="form-columns" key={walletDraft}>
           <Input name="name" label={c.t('walletName')} />
           <WalletIdentifier
@@ -393,34 +554,6 @@ export function Wallets({ w, c, locale, send }: FinanceProps) {
           <Input name="date" label={c.t('date')} type="date" value={today()} />
         </div>
       </Form>
-      {editing && (
-        <Modal
-          title={c.l('editWallet')}
-          onClose={() => setEditing(null)}
-          t={c.t}
-        >
-          <Form
-            c={c}
-            submit={async (form) => {
-              await send('/api/v1/workspace', {
-                type: 'walletDetails',
-                id: editing.id,
-                name: value(form, 'name'),
-                ...walletIdentifier(form),
-              });
-              setEditing(null);
-            }}
-          >
-            <Input name="name" label={c.t('walletName')} value={editing.name} />
-            <WalletIdentifier
-              kind={editingKind}
-              code={editingProvider?.code ?? editing.type}
-              c={c}
-              wallet={editing}
-            />
-          </Form>
-        </Modal>
-      )}
     </>
   );
 }

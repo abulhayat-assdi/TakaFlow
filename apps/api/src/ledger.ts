@@ -147,6 +147,12 @@ export const command = z.discriminatedUnion('type', [
     type: z.literal('entries'),
     items: z.array(entry).min(1).max(50),
   }),
+  z.strictObject({
+    type: z.literal('opening'),
+    wallet: z.uuid(),
+    opening: signed,
+    date: businessDateSchema,
+  }),
 ]);
 type Entry = z.infer<typeof entry>;
 type Posting = [account: string, amount: string];
@@ -222,6 +228,71 @@ async function append(
     'insert into public.audit_events(user_id,transaction_id,action) values($1,$2,$3)',
     [user, id, data.reverses ? 'reversed' : 'posted'],
   );
+}
+/**
+ * Sets a wallet's opening balance to a new amount. The ledger is never edited in
+ * place: the old opening entry is reversed and a new one is posted, so the
+ * history still shows what was first typed and when it was changed.
+ */
+async function changeOpening(
+  db: PoolClient,
+  user: string,
+  request: string,
+  payload: { wallet: string; opening: string; date: string },
+) {
+  await ownedWallet(db, user, payload.wallet);
+  const live = (
+    await db.query(
+      `select t.id,t.local_date::text date,l.amount_paisa::text amount from public.transactions t
+       join public.ledger_entries l on (l.user_id,l.transaction_id)=(t.user_id,t.id)
+       where t.user_id=$1 and l.account_id=$2 and t.intent='opening_balance'
+       and not exists(select 1 from public.transactions r where r.user_id=t.user_id and r.reverses_id=t.id)`,
+      [user, payload.wallet],
+    )
+  ).rows as { id: string; date: string; amount: string }[];
+  const current = live.reduce((sum, row) => sum + BigInt(row.amount), 0n);
+  const date = live[0]?.date ?? payload.date;
+  if (
+    current === BigInt(payload.opening) &&
+    (!live[0] || date === payload.date)
+  )
+    return;
+  for (const row of live) {
+    const lines = (
+      await db.query(
+        'select account_id,(-amount_paisa)::text amount from public.ledger_entries where user_id=$1 and transaction_id=$2',
+        [user, row.id],
+      )
+    ).rows as { account_id: string; amount: string }[];
+    await append(
+      db,
+      user,
+      request,
+      randomUUID(),
+      {
+        intent: 'reversal',
+        date: row.date,
+        note: 'Opening balance changed',
+        reverses: row.id,
+      },
+      lines.map((l) => [l.account_id, l.amount]),
+    );
+  }
+  if (payload.opening !== '0')
+    await append(
+      db,
+      user,
+      request,
+      randomUUID(),
+      { intent: 'opening_balance', date: payload.date, note: '' },
+      [
+        [payload.wallet, payload.opening],
+        [
+          await counter(db, user, 'equity'),
+          (-BigInt(payload.opening)).toString(),
+        ],
+      ],
+    );
 }
 async function post(
   db: PoolClient,
@@ -396,7 +467,9 @@ export async function commit(
       length:
         payload.type === 'entries'
           ? payload.items.length
-          : Number(payload.opening !== '0'),
+          : payload.type === 'opening'
+            ? 0
+            : Number(payload.opening !== '0'),
     },
     randomUUID,
   );
@@ -411,6 +484,8 @@ export async function commit(
   if (payload.type === 'entries') {
     for (const [index, item] of payload.items.entries())
       await post(db, user, request, ids[index]!, item);
+  } else if (payload.type === 'opening') {
+    await changeOpening(db, user, request, payload);
   } else {
     const p = (
       await db.query(
